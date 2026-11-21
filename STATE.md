@@ -21,7 +21,7 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
     2026-11-17 (5d9f1a0 bench NUMBA_CACHE_DIR, 240294e coverage of called numba functions); it re-gates opt-O1b.
   - Peclet (v0.3.0 pinned 2026-11-17, baseline cpp@1 9619.1 / 64; gates switch to cpp@1 with its next WO): session peclet-health (TRS2) replaces
     peclet_health and plans suite-wide work; status digest sent 2026-11-17 (per-package numbers,
-    cpp@0 limits, cpp@1 ideas for device code). Builds and tests on TRS2 only through it. Owes its nine-repo cpp@1 table at one ref set (informational).
+    cpp@0 limits, cpp@1 ideas for device code). Builds and tests on TRS2 only through it. Nine-repo cpp@1 table received 2026-11-21 (suite branch code-health-docs, docs/code_health/audit/RESCORE_2026-11-21.md; flow 4465.3/12 brain, dem 1260.7/3, voro 1329.9/19); next there: flow_bindings.cpp split by topic.
   - DSMC (new 2026-11-18, ~/Documents/DSMC, branch master): adopted 3e0cb7e, python@1, ruff/nbstripout. Nothing open.
   - agentic_science (TR09, ~/Code/agentic-science, private; new 2026-11-19): benchmarks open-weight
     models on pymrm-gallery pages; scores with scan + bench/codehealth.toml (python@1, one page,
@@ -57,8 +57,6 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
 - python@1 campaign CLOSED: v0.4.0 tagged 6f5bc28 (Desk cce-v040-release B VERIFIED, executed).
   pymrm c2 runs on it (pinned ffc4a30, same code). S6 interface (literals_removed-only) passed, S7, S8 too;
   package debt 358.5 -> 311.3. Reports are ordinary reactive work; any scoring change needs python@2.
-- peclet-health (2026-11-18): baseline gap 9619.1/64 vs my 9349.7/62 is config (its wide scope + zones, TRS2 refs of 11-17); it will send a nine-repo cpp@1 table at one ref set (tools/zones-cpp1.toml) after tonight's rounds; keeps v0.3.0 for tonight. (User-facing rounds
-  gated with `gate --behaviour-only --mode refactor` + `diff`, no new mode wanted.)
 
 ## Later (not started)
 
