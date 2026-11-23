@@ -35,6 +35,9 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 ## Next action
 
+PAUSED until Thu 2026-11-26 13:00 (personal weekly reset): user instruction relayed by hub
+2026-11-23. No running jobs or agents. Start no agents and no new work before then; afterwards resume reactive work.
+
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,
 executed). cpp@1 is frozen (any change needs cpp@2). Peclet sent the v0.3.0 pin; it switches its gate
