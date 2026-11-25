@@ -34,7 +34,10 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
   - FoxBerry (new 2026-11-25, session foxberry on SMM-TRS2, bridge:session_015Acof2NqEG8a7jGx7G2cNj;
     multiphase CFD C++, ~/Codes/FoxBerry, upstream gitlab.tue.nl): asked pin/config for a read-only
     baseline. Answered short during the pause (v0.4.0, cpp@1, trial --config outside the tree, exclude
-    third-party/generated). Fuller follow-up after 2026-11-26 13:00 if it asks.
+    third-party/generated). Onboarded on v0.4.0 cpp@1: 498 files, 88.2k NLOC, debt 5429.9, 52 brain,
+    scan 7 s. OPEN (after the pause, not urgent): support `.inl` as C++ (config.py EXTENSIONS; 24 files,
+    9.3k lines invisible). Prefer an opt-in config key so existing baselines (Peclet) do not shift;
+    decide default with that in mind, reply with the commit.
   - pymrm c3: class-state cross-object read is a known blind spot, python@2 candidate (docs/py1/design.md section 3).
 
 ## Next action
