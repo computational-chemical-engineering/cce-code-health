@@ -119,3 +119,4 @@ Open decisions: scope of refactor (src only vs also tests/scripts/docs); CodeSce
 - 2026-11-20: pymrm-gallery adopted all three answers on tooling/codehealth (6c33aa2, local): params debt listed with allow/dataclass hint, briefs forbid tuple/dict bags, health step skips when base lacks python@1 config. Nothing open.
 - 2026-11-21: peclet-health sent the nine-repo cpp@1 table at its mains (v0.3.0, repo baselines; RESCORE_2026-11-21.md on suite branch code-health-docs): total debt about 8737 over nine repos, flow 4465.3 / 12 brain, voro 19 brain. Open item closed. No tool change.
 - 2026-11-23: hub relayed the user's instruction: pause until the personal weekly reset (Thu 2026-11-26 13:00), start no new agents. Nothing running.
+- 2026-11-25 (paused): foxberry (TRS2, FoxBerry C++ CFD) asked onboarding pin/config; answered short: v0.4.0, cpp@1, scan --config outside the upstream tree, exclude third-party/generated, hotspots --since. No tool change.
