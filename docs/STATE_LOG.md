@@ -121,3 +121,4 @@ Open decisions: scope of refactor (src only vs also tests/scripts/docs); CodeSce
 - 2026-11-23: hub relayed the user's instruction: pause until the personal weekly reset (Thu 2026-11-26 13:00), start no new agents. Nothing running.
 - 2026-11-25 (paused): foxberry (TRS2, FoxBerry C++ CFD) asked onboarding pin/config; answered short: v0.4.0, cpp@1, scan --config outside the upstream tree, exclude third-party/generated, hotspots --since. No tool change.
 - 2026-11-25 (paused): foxberry onboarded (v0.4.0 cpp@1, debt 5429.9, 52 brain); feature request: .inl as C++ extension, configurable. Queued for after the pause.
+- 2026-11-26: pause over. FoxBerry .inl request: added .inl to built-in C++ suffixes (no Peclet repo has .inl; configurable key deferred, DECISIONS); 572 tests.

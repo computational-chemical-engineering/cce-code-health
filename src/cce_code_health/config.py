@@ -27,7 +27,7 @@ CONFIG_PATH = ".codehealth/config.toml"
 SCHEMA = 1
 ZONES_KEY = "zones"     # [[zones]]: the config key of zones.py, named only here
 EXTENSIONS = {".py": "python",
-              **dict.fromkeys((".cpp", ".cc", ".cxx", ".c++", ".hpp", ".hh", ".hxx", ".h", ".ipp",
+              **dict.fromkeys((".cpp", ".cc", ".cxx", ".c++", ".hpp", ".hh", ".hxx", ".h", ".ipp", ".inl",
                                ".tpp", ".cu", ".cuh"), "cpp")}
 
 

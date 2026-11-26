@@ -178,6 +178,15 @@ def test_cpp_measured_only_when_configured(mixed, tmp_path):
     assert data["files"]["src/a.py"]["functions"][0]["cognitive"] == 0
 
 
+def test_inl_template_implementation_is_cpp(mixed, tmp_path):
+    commit(mixed, {".codehealth/config.toml": CFG + '[profiles]\ncpp = "cpp@1"\n', "src/g.inl": GRID})
+    data = scan(mixed, tmp_path / "o")
+    assert sorted(data["files"]) == ["src/a.py", "src/g.cpp", "src/g.inl"]
+    def strip(path):
+        return [{k: v for k, v in f.items() if k != "qualname"} for f in data["files"][path]["functions"]]
+    assert strip("src/g.inl") == strip("src/g.cpp") and strip("src/g.inl")
+
+
 def test_diff_and_gate_static_rules_with_cpp(mixed, capsys):
     cfg_text = CFG + '[profiles]\ncpp = "cpp@0"\n[gate]\nliterals = true\npublic_api = true\n'
     commit(mixed, {".codehealth/config.toml": cfg_text})

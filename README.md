@@ -213,7 +213,7 @@ selecting the Python profile, as before.
 schema = 1
 profile = "python@0"       # Python, unchanged
 [profiles]
-cpp = "cpp@0"              # .cpp .cc .cxx .c++ .hpp .hh .hxx .h .ipp .tpp .cu .cuh
+cpp = "cpp@0"              # .cpp .cc .cxx .c++ .hpp .hh .hxx .h .ipp .inl .tpp .cu .cuh
 [scope]
 include = ["include/*.hpp", "src/*.cpp", "src/*.hpp"]
 ```

@@ -10,7 +10,7 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 ## Position (2026-11-19)
 
-- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 571 tests (6f96b54). Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
+- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 572 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
 - Work is reactive: adopter sessions report tool issues; each fix is committed, pushed to
   main, the commit id sent back, and one line appended to docs/STATE_LOG.md.
 - Adopters and where they stand:
@@ -35,15 +35,12 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
     multiphase CFD C++, ~/Codes/FoxBerry, upstream gitlab.tue.nl): asked pin/config for a read-only
     baseline. Answered short during the pause (v0.4.0, cpp@1, trial --config outside the tree, exclude
     third-party/generated). Onboarded on v0.4.0 cpp@1: 498 files, 88.2k NLOC, debt 5429.9, 52 brain,
-    scan 7 s. OPEN (after the pause, not urgent): support `.inl` as C++ (config.py EXTENSIONS; 24 files,
-    9.3k lines invisible). Prefer an opt-in config key so existing baselines (Peclet) do not shift;
-    decide default with that in mind, reply with the commit.
+    scan 7 s. `.inl` now C++ (built-in suffix, DECISIONS 2026-11-26). Nothing open.
   - pymrm c3: class-state cross-object read is a known blind spot, python@2 candidate (docs/py1/design.md section 3).
 
 ## Next action
 
-PAUSED until Thu 2026-11-26 13:00 (personal weekly reset): user instruction relayed by hub
-2026-11-23. No running jobs or agents. Start no agents and no new work before then; afterwards resume reactive work.
+Pause ended 2026-11-26 13:00 (hub). Reactive work.
 
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,
