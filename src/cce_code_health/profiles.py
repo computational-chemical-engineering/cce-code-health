@@ -108,8 +108,10 @@ PROFILES["python@1"] = replace(
     py_rules=frozenset({"bump_runs", "cond_boolops", "state", "clones"}))
 
 # cpp@2 (docs/cpp2/design.md): cpp@1, params charged 1.0 per excess up to 5 and 0.25 beyond,
-# and a density headline (k 260, calibrated so the suite median stays at its cpp@1 value).
-PROFILES["cpp@2"] = replace(PROFILES["cpp@1"], name="cpp@2", knees={"params": (5, 0.25)}, headline_k=260.0)
+# a density headline (k 260, calibrated so the suite median stays at its cpp@1 value), and captures
+# that read parameter names from the declarators (rule param_names; lizard names `ns::T<..> x` `ns`).
+PROFILES["cpp@2"] = replace(PROFILES["cpp@1"], name="cpp@2", knees={"params": (5, 0.25)}, headline_k=260.0,
+                            cpp_rules=PROFILES["cpp@1"].cpp_rules | {"param_names"})
 
 
 def get(name: str) -> Profile:

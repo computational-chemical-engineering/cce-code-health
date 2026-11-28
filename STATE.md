@@ -10,7 +10,7 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 ## Position (2026-11-19)
 
-- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 598 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
+- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 605 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
 - Work is reactive: adopter sessions report tool issues; each fix is committed, pushed to
   main, the commit id sent back, and one line appended to docs/STATE_LOG.md.
 - Adopters and where they stand:
@@ -42,7 +42,10 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 Pause ended 2026-11-26 13:00 (hub). Reactive work. Campaign cpp@2 DONE 2026-11-28: on main (bd279ab,
 170d661), no tag; Desk card cce-cpp2-start A executed; G3 missed as predicted (docs/CPP2_STATE.md).
-Before any tag: Desk card for public names cpp@2, [headline], exclude_zones. suite-21 told.
+Before any tag: Desk card for public names cpp@2, [headline], exclude_zones, plus k (260 or 270:
+after the param_names fix k_exact is 269.1, docs/CPP2_STATE.md). suite-21 told. param_names fix
+(captures see View parameters, cpp@2 only) for peclet-health 2026-11-28; open: lizard drops array
+params from the params count (user's call).
 
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,

@@ -81,6 +81,17 @@ Pushed to main 2026-11-28 under Desk card cce-cpp2-start A (executed written). C
 before a tag, a Desk card for the public names cpp@2, [headline], exclude_zones (as cce-zones-name).
 G3 miss stands: passing it needs a lower params base weight, outside the approved proposal (user's call).
 
+## After landing: rule param_names (2026-11-28, peclet-health report)
+
+lizard names `Kokkos::View<..> x` `Kokkos`; cpp@2 now takes captures' parameter names from the
+declarators (DECISIONS.md row 2026-11-28). Recheck on the nine clones + DSMC: G0/G0b identical (cpp@1,
+python@1); only captures parts change. G6 values now: dem 1028.2/7.31, flow 3667.6/7.09, dem-548c66b
+1380.8/6.43, the other seven unchanged. G2: 6.43 -> 7.31 (+0.88) PASS. G7 recheck MISS: median rho
+81.38 (dem), k_exact 269.1, outside [255, 265). k kept at 260 (suite median now 7.31, not 7.39);
+keep 260 or move to 270 goes on the tag card. Not fixed: lizard drops array parameters
+(`const double w[3]`) from the params count in every profile; 141 functions with > 5 declarators in
+the clones (flow 66, voro 39, core 30); a cpp@2 numbers change, user's call.
+
 ## Open decisions (defaults)
 
 - params knee vs cap: soft knee (decided, design.md s2).

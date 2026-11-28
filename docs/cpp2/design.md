@@ -66,6 +66,10 @@ is a config error otherwise, so cpp@0/1 and python@0/1 configs cannot reach new 
   under cpp@1; Peclet's ratchet baseline must be re-taken at the switch.
 - Zone migration: marking a host function KOKKOS_FUNCTION moves its debt out of a headline that excludes
   device. Zone rows and gate still see it; the headline reports its `fn_nloc` so its coverage is visible.
+- Added 2026-11-28 after landing (peclet-health report): rule `param_names` (cpp_backend.param_names).
+  Parameter names for captures come from lizard's `full_parameters` (last word, no attributes, default
+  or extents), not `parameters` (first word of a qualified template type: `Kokkos`). Captures only;
+  the params count stays lizard's. dem C++ debt 988.7 -> 1028.2, k_exact 258.7 -> 269.1 (CPP2_STATE).
 - The proposal's k = 150 numbers (core 7.5, dem 5.8) used file NLOC over all languages (dem 81.28/kNLOC).
 
 ## Spec

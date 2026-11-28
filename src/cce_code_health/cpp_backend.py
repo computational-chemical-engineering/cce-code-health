@@ -258,6 +258,29 @@ def _split(lizard, path: str, texts: tuple, info, profile, opts: tuple, lines, a
     return out
 
 
+_QUALIFIERS = frozenset({"const", "volatile", "struct", "class", "typename", "enum", "union"})
+_NOT_NAME = frozenset({"const", "volatile", "void", "bool", "char", "short", "int", "long", "float",
+                       "double", "signed", "unsigned", "auto", "struct", "class", "typename", "enum",
+                       "union", "size_t"})
+
+
+def param_names(f) -> set[str]:
+    """Parameter names of lizard function `f` from its declarators (cpp@2 rule "param_names").
+    lizard's own `parameters` takes the first word of a qualified template type, so
+    `Kokkos::View<double*> x` is named `Kokkos`. Here the name is the last word of each
+    entry of `full_parameters` (template arguments already removed), without `[[attributes]]`,
+    a `= default` or trailing `[extent]`s; an entry is unnamed when that word follows `::`, is a
+    type keyword, or follows only qualifiers (`const T`)."""
+    out = set()
+    for p in f.full_parameters:
+        w = re.sub(r"\[\s*\[.*?\]\s*\]", " ", p.split("=")[0])
+        w = re.sub(r"(\[[^\[\]]*\]\s*)+$", "", w.strip()).split()
+        if (len(w) >= 2 and re.match(r"[A-Za-z_]\w*$", w[-1]) and w[-1] not in _NOT_NAME
+                and w[-2] != "::" and not set(w[:-1]) <= _QUALIFIERS):
+            out.add(w[-1])
+    return out
+
+
 def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, lines, allows):
     """Records of the split, or None if a kernel lost its parent or its lizard function.
     NLOC: each function keeps its whole NLOC minus that of its direct kernel lambdas, so
@@ -271,7 +294,8 @@ def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, line
     out = _records(parents, cpp_kernels.blank(shown, ranges), opts, lines, allows)
     whole = {(f.start_line, f.end_line): f.nloc for f in info.function_list}
     keys = {(r.name, r.line, r.end): r for r in out}
-    params = {(r.name, r.line, r.end): set(f.parameters) for f, r in zip(parents, out)}
+    names = param_names if "param_names" in profile.cpp_rules else (lambda f: set(f.parameters))
+    params = {(r.name, r.line, r.end): names(f) for f, r in zip(parents, out)}
     lams = cpp_kernels.lambdas(source, shown, measured, toks, ks, list(keys))
     if lams is None or any((r.line, r.end) not in whole for r in out):
         return None
@@ -285,7 +309,7 @@ def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, line
         body = [t for _, t in tokens(lam.body)[0]][1:-1]
         rec = _record(fl[0], nesting_depth(body, *opts), lines, allows, name=lam.name, line=lam.line)
         rec.introducer = lam.introducer
-        lparams[k] = set(fl[0].parameters)
+        lparams[k] = names(fl[0])
         outer = cpp_kernels.outer_names(toks, k, list(keys), params)
         outer |= set().union(*(lparams[o] for o in ks if cpp_kernels.inside(k, o)))
         rec.captures = cpp_kernels.captures(toks, k, outer, lparams[k],

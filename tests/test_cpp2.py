@@ -227,3 +227,39 @@ def test_two_headline_constants_are_rejected():
     bad = config._headline_problems({config.HEADLINE_KEY: {}}, replace(p2, name="x", headline_k=100.0),
                                     {"cpp": p2})
     assert any("different headline constants" in b for b in bad), bad
+
+
+# cpp@2 rule "param_names": parameter names from the declarators (peclet-health, 2026-11-28)
+
+def _sig_names(sig):
+    import lizard
+    from cce_code_health.cpp_backend import param_names
+    f = lizard.analyze_file.analyze_source_code("a.cpp", f"void f({sig}) {{ }}\n").function_list[0]
+    return param_names(f)
+
+
+@pytest.mark.parametrize("sig,names", [
+    ("Kokkos::View<double*> x, int n = 3", {"x", "n"}),
+    ("const Kokkos::View<int**, Kokkos::LayoutRight>& y", {"y"}),
+    ("Kokkos::View<double*>::HostMirror h, std::map<int, double> m", {"h", "m"}),
+    ("Foo<Bar<int>> const& q, double KOKKOS_RESTRICT* p, T&&... args", {"q", "p", "args"}),
+    ("int a[3], int b, double m[2][3], [[maybe_unused]] Comm comm", {"a", "b", "m", "comm"}),
+    ("int, const int, const Kokkos::View<int*>&, Kokkos::View<int*>, const MyType", set()),
+])
+def test_param_names_from_declarators(sig, names):
+    assert _sig_names(sig) == names
+
+
+VIEWCAP = """\
+void launch(Kokkos::View<double*> x, Kokkos::View<double*> y, int n) {
+  auto z = x;
+  Kokkos::parallel_for(n, KOKKOS_LAMBDA(const int i) { y(i) = x(i) + z(i); });
+}
+"""
+
+
+def test_view_parameter_is_a_capture_in_cpp2_only():
+    caps = {p: {f.name: f.captures for f in analyze("v.cpp", VIEWCAP, get(p)).functions}
+            for p in ("cpp@1", "cpp@2")}
+    assert caps["cpp@1"]["launch::lambda#1"] == 1      # frozen: lizard names x and y "Kokkos"
+    assert caps["cpp@2"]["launch::lambda#1"] == 3      # x, y, z
