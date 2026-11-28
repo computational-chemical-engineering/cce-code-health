@@ -215,26 +215,40 @@ def _run(lizard, path: str, text: str):
     return lizard.FileAnalyzer(lizard.get_extensions([])).analyze_source_code(path + ".cpp", text)
 
 
+_COUNTED = re.compile(r"([\w$]+)(\s=.*)?(\s:.*)?$")   # lizard 1.26's own test for a counted parameter
+_EXTENT = re.compile(r"\]\s*$")
+
+
+def param_count(f, arrays: bool = False) -> int:
+    """lizard's parameter count of `f`; with `arrays` (cpp@2 rule "array_params") also the
+    declarators lizard drops because they end in an extent (`double w[3]`, `double (&w)[N]`)."""
+    extra = sum(1 for p in f.full_parameters if not _COUNTED.search(p) and p.strip() not in
+                ("{}", "[]", "()") and _EXTENT.search(p.split("=")[0])) if arrays else 0
+    return f.parameter_count + extra
+
+
 def _record(f, nesting: int, lines: list[str], allows: list, name: str | None = None,
-            line: int | None = None) -> CppFunctionMetrics:
+            line: int | None = None, arrays: bool = False) -> CppFunctionMetrics:
     """Metrics of lizard function `f`; suppressions from the line above its head (found
     from `line`, default lizard's start line) to the line of its opening brace."""
     line = f.start_line if line is None else line
     first, brace = _head_lines(lines, line, f.end_line)
     return CppFunctionMetrics(
         name=name or re.sub(r"\s+(?=\W)|(?<=\W)\s+", "", f.name), line=line, end=f.end_line,
-        nloc=f.nloc, ccn=f.cyclomatic_complexity, nesting=nesting, params=f.parameter_count,
+        nloc=f.nloc, ccn=f.cyclomatic_complexity, nesting=nesting, params=param_count(f, arrays),
         allows=[a for a in allows if not a.file_level and first - 1 <= a.line <= brace])
 
 
-def _records(function_list, shown: str, opts: tuple, lines: list[str], allows: list) -> list:
+def _records(function_list, shown: str, opts: tuple, lines: list[str], allows: list,
+             arrays: bool = False) -> list:
     """Records of lizard's functions, nesting from the tokens of `shown` on their lines."""
     toks, _ = tokens(shown)
     tok_lines = [ln for ln, _ in toks]
     out = []
     for f in function_list:
         lo, hi = bisect_left(tok_lines, f.start_line), bisect_right(tok_lines, f.end_line)
-        out.append(_record(f, nesting_depth([t for _, t in toks[lo:hi]], *opts), lines, allows))
+        out.append(_record(f, nesting_depth([t for _, t in toks[lo:hi]], *opts), lines, allows,
+                           arrays=arrays))
     return out
 
 
@@ -244,7 +258,7 @@ def _split(lizard, path: str, texts: tuple, info, profile, opts: tuple, lines, a
     records when the split loses a parent or a lambda, or changes the file's sum of
     CCN - 1 (a half-written file): the split only moves complexity, never drops it."""
     from . import cpp_kernels  # noqa: PLC0415 (import cycle)
-    unsplit = _records(info.function_list, texts[1], opts, lines, allows)
+    unsplit = _records(info.function_list, texts[1], opts, lines, allows, "array_params" in profile.cpp_rules)
     spans = [(f.name, f.start_line, f.end_line) for f in info.function_list]
     toks, ks = cpp_kernels.kernels(texts[1], profile.kernel_macros, profile.kernel_calls, spans)
     if not ks:
@@ -291,7 +305,8 @@ def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, line
     opts, profile = settings
     ranges = [cpp_kernels.body_range(toks, k) for k in ks]
     parents = _run(lizard, path, cpp_kernels.blank(measured, ranges)).function_list
-    out = _records(parents, cpp_kernels.blank(shown, ranges), opts, lines, allows)
+    arrays = "array_params" in profile.cpp_rules
+    out = _records(parents, cpp_kernels.blank(shown, ranges), opts, lines, allows, arrays)
     whole = {(f.start_line, f.end_line): f.nloc for f in info.function_list}
     keys = {(r.name, r.line, r.end): r for r in out}
     names = param_names if "param_names" in profile.cpp_rules else (lambda f: set(f.parameters))
@@ -307,7 +322,8 @@ def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, line
         if not fl:
             return None
         body = [t for _, t in tokens(lam.body)[0]][1:-1]
-        rec = _record(fl[0], nesting_depth(body, *opts), lines, allows, name=lam.name, line=lam.line)
+        rec = _record(fl[0], nesting_depth(body, *opts), lines, allows, name=lam.name, line=lam.line,
+                      arrays=arrays)
         rec.introducer = lam.introducer
         lparams[k] = names(fl[0])
         outer = cpp_kernels.outer_names(toks, k, list(keys), params)
@@ -347,5 +363,5 @@ def analyze(path: str, source: str, profile=None) -> FileMetrics:
     if "kernels" in rules:
         funcs = _split(lizard, path, (source, shown, measured), info, profile, opts, lines, allows)
     else:
-        funcs = _records(info.function_list, shown, opts, lines, allows)
+        funcs = _records(info.function_list, shown, opts, lines, allows, "array_params" in rules)
     return FileMetrics(path, info.nloc, funcs, allows)

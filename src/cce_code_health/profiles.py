@@ -110,8 +110,9 @@ PROFILES["python@1"] = replace(
 # cpp@2 (docs/cpp2/design.md): cpp@1, params charged 1.0 per excess up to 5 and 0.25 beyond,
 # a density headline (k 260, calibrated so the suite median stays at its cpp@1 value), and captures
 # that read parameter names from the declarators (rule param_names; lizard names `ns::T<..> x` `ns`).
+# Rule array_params: params also counts the declarators lizard drops for ending in an extent (`w[3]`).
 PROFILES["cpp@2"] = replace(PROFILES["cpp@1"], name="cpp@2", knees={"params": (5, 0.25)}, headline_k=260.0,
-                            cpp_rules=PROFILES["cpp@1"].cpp_rules | {"param_names"})
+                            cpp_rules=PROFILES["cpp@1"].cpp_rules | {"param_names", "array_params"})
 
 
 def get(name: str) -> Profile:

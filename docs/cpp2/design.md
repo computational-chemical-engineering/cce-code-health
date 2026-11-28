@@ -117,3 +117,9 @@ zone name (or is "-"); every zone excluded; no active profile with `headline_k`.
 
 G2 prototype: dem +0.86 (all zones), +1.17 (device out); cpp@1 +0.07. Thin (ccn <= 3) among debt-carrying
 top 5 / top 10, cpp@1 -> cpp@2: pnm 1 -> 0 / 2 -> 1, dem 0 -> 0 / 2 -> 0, amr, core, flow, voro 0 -> 0 / 0 -> 0.
+- Prepared 2026-11-29 for Desk card cce-cpp2-numbers (options A, B): rule `array_params`
+  (cpp_backend.param_count). params also counts the declarators lizard 1.26 drops because they end in an
+  extent (`const double w[3]`, `double (&w)[N]`, `[[attr]] int u[4]`); lizard's own count is kept for the
+  rest. Nine clones at HEAD 2026-11-29: cpp@0/cpp@1 byte-identical; cpp@2 debt core 521.3 -> 567.3,
+  voro 997.8 -> 1049.0, flow 3723.6 -> 3779.3, amr +4.2, pnm +1.0, rest unchanged; headline core
+  8.23 -> 8.09, voro 7.09 -> 6.96, flow 7.09 -> 7.06; suite median 7.31 (dem) and k_exact 269.1 unchanged.

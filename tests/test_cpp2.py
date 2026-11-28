@@ -263,3 +263,35 @@ def test_view_parameter_is_a_capture_in_cpp2_only():
             for p in ("cpp@1", "cpp@2")}
     assert caps["cpp@1"]["launch::lambda#1"] == 1      # frozen: lizard names x and y "Kokkos"
     assert caps["cpp@2"]["launch::lambda#1"] == 3      # x, y, z
+
+
+# cpp@2 rule "array_params": lizard drops declarators that end in an extent (`double w[3]`) from
+# its parameter count; cpp@2 counts them (Desk card cce-cpp2-numbers). cpp@0 and cpp@1 stay frozen.
+
+ARRAYS = """\
+void f(const double w[3], int a, double b[2][3], int c) { }
+void g(int y[] = nullptr, int z) { }
+template <int N> void t(double (&w)[N], int n) { }
+void m([[maybe_unused]] int u[4]) { }
+void h(int a, int b) { }
+void v(int, ...) { }
+"""
+
+
+def test_array_parameters_count_in_cpp2_only():
+    counts = {p: {f.name: f.params for f in analyze("a.cpp", ARRAYS, get(p)).functions}
+              for p in ("cpp@0", "cpp@1", "cpp@2")}
+    assert counts["cpp@0"] == counts["cpp@1"] == {"f": 2, "g": 2, "t": 1, "m": 0, "h": 2, "v": 1}
+    assert counts["cpp@2"] == {"f": 4, "g": 2, "t": 2, "m": 1, "h": 2, "v": 1}
+
+
+KARRAY = """\
+void launch(int n) {
+  Kokkos::parallel_for(n, [=](const int i, double w[3], int j[2]) { use(i, w, j); });
+}
+"""
+
+
+def test_array_parameters_of_kernel_lambdas_count_in_cpp2():
+    p = {f.name: f.params for f in analyze("k.cpp", KARRAY, get("cpp@2")).functions}
+    assert p["launch::lambda#1"] == 3
