@@ -49,14 +49,24 @@ dem campaign under cpp@1 (main config, 548c66b pre-campaign -> e1aed81): total d
 | G3 | params: dem params share of C++ debt <= 35 %; thin functions (ccn <= 3) in the top 20 by debt <= 4 in dem and pnm | 55.3 %; 8 and 7 |
 | G4 | ratchet gradient kept: unit tests: one more parameter on a function at excess 10 raises debt by the beyond-knee weight (> 0); at excess 3 by 1.0 | n/a |
 | G5 | headline zones: unit tests: with a zone excluded from the headline, the headline uses the other zones only, zone rows are unchanged, and debt and gate verdicts are unchanged | n/a |
+| G0b | frozen outputs beyond G0: scan stdout and `config --check` output byte-identical on the nine clones (cpp@1 configs) and on one python@1 adopter repo; without a profile that has `headline_k`, no `headline` key, zone `score`, SCAN token or zone column appears (if the installed version string differs between the two runs, mask `meta.version` only) | n/a |
+| G3b | ranking (G3's aim; G3 itself is judged as written, design.md section 2 predicts a miss): thin functions (ccn <= 3) among the debt-carrying top 5 by cpp@2 debt = 0 in amr, core, dem, flow, pnm, voro (the repos with >= 30 debt-carrying C++ functions); among the top 10: dem 0, pnm <= 1; dem top 20 <= 1. Unit: CCN 1 with 20 params has debt 7.5, below CCN 25 with 5 params (15) | cpp@1: top 5 pnm 1; top 10 dem 2, pnm 2; dem top 20 8. Prototype: all 0; dem 0, pnm 1; dem 0 |
+| G6 | spec conformance: implemented cpp@2 C++ debt (each clone's config with cpp = "cpp@2", no [headline]) within 0.1 of amr 710.1, core 505.3, coupling 64.0, dem 988.7, flow 3660.1, geom 6.0, morton 19.0, pnm 215.2, voro 991.8, dem 548c66b 1326.8; `totals.headline.score` within 0.01 of 8.02, 8.24, 6.03, 7.40, 7.10, 9.51, 9.44, 7.16, 7.11, dem 548c66b 6.54 | prototype, docs/cpp2/design.md |
+| G7 | calibration: k_exact = median_i(rho_i) / ln(10 / 7.39) over the nine G6 scans (C++ functions, all zones, function NLOC) lies in [255, 265), so k = 260 stands; outside: stop and report, never retune silently | prototype 78.25 / 0.3025 = 258.7 |
+| G8 | headline zones on data: dem e1aed81 with `[headline] exclude_zones = ["device"]` scores 7.36 (548c66b 6.19), +/- 0.01; zone rows and `totals.debt` identical to the run without [headline]; `config --check` errors for: no [[zones]], unknown zone name, "-", every zone excluded, no headline profile, unknown key | prototype 7.36 / 6.19 |
 Gates the design pass adds are appended below, before their runs.
 
 ## Position
 
-2026-11-28: brief accepted (reply to suite-21). Clones and cpp@1 references done. Next: think
-design pass (brief docs/briefs/cpp2-design.md), then implementation in the cpp2 worktree.
+2026-11-28: brief accepted; Desk card cce-cpp2-start VERIFIED A (push to main, no tag, only if the
+full suite passes and cpp@0/cpp@1 outputs stay byte-identical). think design pass done: docs/cpp2/design.md
+(knee 5/0.25, headline 10*exp(-rho/260) over cpp@2 function debt/NLOC, `[headline] exclude_zones`).
+Predicted miss: G3 (dem params share 48.3 %, pnm thin top-20 7); judged as written, aim gated by G3b.
+Next: implementation on branch cpp2 (worktree ../cce-code-health-cpp2, own .venv), brief
+docs/briefs/cpp2-implement.md; then gates G0-G8 judged by the orchestrator; push only if G0/G0b pass.
+Before a tag: Desk card for the public names cpp@2, [headline], exclude_zones.
 
 ## Open decisions (defaults)
 
-- params knee vs cap: default soft knee (a cap blinds the ratchet beyond it).
-- headline score constant k: think proposes with a calibration rule.
+- params knee vs cap: soft knee (decided, design.md s2).
+- k = 260 (rule fixed before calibration; G7 guards it).
