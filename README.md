@@ -272,9 +272,10 @@ move between files; Python functions and file smells stay out, they remain in `t
 Zone rows get the same `score` (`null` for a zone without C++ functions), and the SCAN line a
 `headline` token. An optional top-level table drops zones from the headline only:
 `[headline]` with `exclude_zones = ["device"]` (names from `[[zones]]`; zone rows, `totals.debt`,
-`diff` and the gate are unchanged, and an excluded zone keeps its own score). `[headline]` is a
-config error without zones, with an unknown or "-" zone, with every zone excluded, or when no
-active profile has a headline. The headline is display only and never gated. Switching a repo from
+`diff` and the gate are unchanged, and an excluded zone keeps its own score). `exclude_zones` is a
+config error without zones, with an unknown, repeated or "-" zone, or with every zone excluded;
+`[headline]` is one when no active profile has a headline. With no C++ function in the headline
+set the score is `null` (text `headline -`). The headline is display only and never gated. Switching a repo from
 cpp@1 to cpp@2 changes debt values (params), so take a new ratchet baseline at the switch; `diff` of
 the switching commit is judged under the base's cpp@1 config.
 

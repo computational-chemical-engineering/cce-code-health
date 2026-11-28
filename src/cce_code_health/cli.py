@@ -171,7 +171,7 @@ def cmd_scan(a) -> int:
         print("\n" + "\n".join(zones.table(zt)))
     h = t.get("headline")
     head = "" if h is None else (
-        f"headline {h['score']:.2f} ({h['debt_per_kloc']}/kNLOC of {h['fn_nloc']} fn NLOC, k {h['k']:g}"
+        f"headline {'-' if h['score'] is None else format(h['score'], '.2f')} ({h['debt_per_kloc']}/kNLOC of {h['fn_nloc']} fn NLOC, k {h['k']:g}"
         + (f", out: {', '.join(h['exclude_zones'])}" if h["exclude_zones"] else "") + "), ")
     print(f"SCAN {repo.name}@{(ref or 'worktree')[:10]} profile={cfg.label()}: "
           f"{t['files']} files, {t['nloc']} NLOC, debt {t['debt']} ({t['debt_per_kloc']}/kNLOC), "

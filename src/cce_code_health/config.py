@@ -124,14 +124,21 @@ def _headline_problems(data: dict, python: profiles.Profile, other: dict) -> lis
     if not isinstance(t, dict):
         return [f"{where} must be a table"]
     bad = [f"{where}: unknown key {k!r} (known: {sorted(HEADLINE_KEYS)})" for k in sorted(set(t) - HEADLINE_KEYS)]
-    if not any(p.headline_k is not None for p in [python, *other.values()]):
+    ks = {p.headline_k for p in [python, *other.values()] if p.headline_k is not None}
+    if not ks:
         bad.append(f"{where} needs a profile with a headline score (cpp@2)")
+    elif len(ks) > 1:
+        bad.append(f"{where}: active profiles have different headline constants k {sorted(ks)}; "
+                   "one headline needs one k")
     ex = t.get("exclude_zones", [])
     if not isinstance(ex, list) or not all(isinstance(x, str) for x in ex):
         return bad + [f"{where}: exclude_zones must be a list of zone names"]
+    if len(set(ex)) < len(ex):
+        bad.append(f"{where}: exclude_zones names a zone twice")
     rules = data.get(ZONES_KEY)
     if not isinstance(rules, list) or not rules or not all(isinstance(r, dict) for r in rules):
-        return bad + [f"{where}: exclude_zones needs [[{ZONES_KEY}]]"] if ex else bad
+        # an invalid [[zones]] is reported by the zones check; only a missing one is reported here
+        return bad + [f"{where}: exclude_zones needs [[{ZONES_KEY}]]"] if ex and ZONES_KEY not in data else bad
     names = list(dict.fromkeys(r.get("name") for r in rules))
     bad += [f"{where}: exclude_zones names {x!r}, not a zone (zones: {', '.join(map(str, names))})"
             for x in ex if x not in names]

@@ -127,7 +127,8 @@ def _headline_fns(reports: dict[str, dict], cfg, out: tuple = (), zone: str | No
 
 def headline(reports: dict[str, dict], cfg, zone: str | None = None) -> dict | None:
     """totals.headline (design: docs/cpp2/design.md): None when no active profile has a
-    headline_k; `zone` restricts it to one zone (zone rows ignore the exclusion)."""
+    headline_k; `zone` restricts it to one zone (zone rows ignore the exclusion). Score None when
+    no headline function is in it (fn_nloc 0), as for zone rows."""
     k = headline_k(cfg)
     if k is None:
         return None
@@ -136,7 +137,7 @@ def headline(reports: dict[str, dict], cfg, zone: str | None = None) -> dict | N
     n = sum(f["nloc"] for f in fns)
     d = sum(f["debt"] for f in fns)
     rho = 1000 * d / n if n else 0.0
-    return {"score": round(10 * math.exp(-rho / k), 2) if n else 10.0, "debt": round(d, 2), "fn_nloc": n,
+    return {"score": round(10 * math.exp(-rho / k), 2) if n else None, "debt": round(d, 2), "fn_nloc": n,
             "debt_per_kloc": round(rho, 2), "k": k, "exclude_zones": list(out)}
 
 
@@ -161,7 +162,7 @@ def zone_totals(reports: dict[str, dict], rules: list[dict], cfg=None) -> dict[s
                   "errors": sum(r["error"] is not None for r in files)}
         if cfg is not None and headline_k(cfg) is not None:
             h = headline(reports, cfg, z)
-            out[z]["score"] = h["score"] if h["fn_nloc"] else None
+            out[z]["score"] = h["score"]
     return out
 
 

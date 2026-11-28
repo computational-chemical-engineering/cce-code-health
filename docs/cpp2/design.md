@@ -81,7 +81,7 @@ Debt (report.py `function_debt`): for e = value - threshold > 0 and not allowed:
 
 Headline set: functions of files whose `cfg.profile_for(path).headline_k` is set, whose `zone` (when zones
 exist) is not in `exclude_zones`; zone "-" is always in. N = sum nloc, D = sum debt.
-`totals.headline` (appended last, only when active) = {"score": round(10*exp(-1000*D/N/k), 2) if N else 10.0,
+`totals.headline` (appended last, only when active) = {"score": round(10*exp(-1000*D/N/k), 2) if N else None (review 2026-11-28; was 10.0),
 "debt": round(D, 2), "fn_nloc": N, "debt_per_kloc": round(1000*D/N, 2) if N else 0.0, "k": k,
 "exclude_zones": [names in config order]}. `group_totals` rows get the same object (totals per group).
 Zone rows (zones.py `zone_totals`): `"score"` appended last, same formula over the zone's headline-profile
@@ -90,7 +90,8 @@ Text: SCAN line, before `health`: `headline 7.40 (78.25/kNLOC of 12635 fn NLOC, 
 exclusion `..., k 260, out: device), `. Zone table: a `score` column after `health` (`-` for null).
 
 Config (config.py): `HEADLINE_KEY = "headline"` named once, added to TOP_KEYS. parse and --check errors:
-not a table; a key other than `exclude_zones`; not a list of strings; no `[[zones]]`; a name that is not a
+not a table; a key other than `exclude_zones`; not a list of strings; a repeated name; a non-empty
+exclude_zones without `[[zones]]`; two active profiles with different k; a name that is not a
 zone name (or is "-"); every zone excluded; no active profile with `headline_k`. --check info line:
 `headline: k 260 (cpp@2), zones out: device`. Without `[headline]` nothing is printed.
 

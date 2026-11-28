@@ -178,6 +178,7 @@ def check(text):
     (ZONES + H + '\nlimit = 3\n', "unknown key 'limit'"),
     (ZONES + H + '\nexclude_zones = "device"\n', "must be a list of zone names"),
     (ZONES + H + '\nexclude_zones = [1]\n', "must be a list of zone names"),
+    (ZONES + H + '\nexclude_zones = ["device", "device"]\n', "names a zone twice"),
     ("[headline.x]\n", "unknown key 'x'"),
 ])
 def test_headline_config_errors(extra, needle):
@@ -201,3 +202,28 @@ def test_headline_config_info_line():
     info, _ = check(cfg(extra=ZONES))
     assert not any(i.startswith("headline") for i in info)
     assert config.HEADLINE_KEY in config.TOP_KEYS
+
+
+def test_headline_without_cpp_functions_is_null(tmp_path, capsys):
+    """Every C++ function in an excluded zone: score null, text `headline -` (not a perfect 10)."""
+    files = {"src/k.hpp": DEVICE, "src/m.py": "def f(a):\n    return a\n"}
+    r = repo(tmp_path, files, cfg(extra=ZONES + H + '\nexclude_zones = ["device"]\n'))
+    data = scan(r, tmp_path)
+    h = data["totals"]["headline"]
+    assert h["score"] is None and h["fn_nloc"] == 0
+    assert data["zones"]["host"]["score"] is None and data["zones"]["device"]["score"] is not None
+    assert main(["scan", "--repo", str(r)]) == 0
+    assert "headline - (0.0/kNLOC of 0 fn NLOC, k 260, out: device), " in capsys.readouterr().out
+
+
+def test_empty_headline_table_without_zones_is_allowed():
+    _, bad = check(cfg(extra=H + "\n"))
+    assert bad == []
+
+
+def test_two_headline_constants_are_rejected():
+    from dataclasses import replace
+    p2 = get("cpp@2")
+    bad = config._headline_problems({config.HEADLINE_KEY: {}}, replace(p2, name="x", headline_k=100.0),
+                                    {"cpp": p2})
+    assert any("different headline constants" in b for b in bad), bad
