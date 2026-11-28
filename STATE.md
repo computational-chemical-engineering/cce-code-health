@@ -42,10 +42,12 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 Pause ended 2026-11-26 13:00 (hub). Reactive work. Campaign cpp@2 DONE 2026-11-28: on main (bd279ab,
 170d661), no tag; Desk card cce-cpp2-start A executed; G3 missed as predicted (docs/CPP2_STATE.md).
-Before any tag: Desk card for public names cpp@2, [headline], exclude_zones, plus k (260 or 270:
-after the param_names fix k_exact is 269.1, docs/CPP2_STATE.md). suite-21 told. param_names fix
-(captures see View parameters, cpp@2 only) for peclet-health 2026-11-28; open: lizard drops array
-params from the params count (user's call).
+Before any tag: Desk card for public names cpp@2, [headline], exclude_zones. param_names fix
+(captures see View parameters, cpp@2 only) for peclet-health 2026-11-28. User 2026-11-28 (via suite-b8):
+switch suite to cpp@2 repo by repo (peclet-health), params base weight unchanged.
+OPEN: DECISION-REQUEST cce-cpp2-numbers sent to hub 2026-11-29 (Q1 k 260 or 270, k_exact 269.1;
+Q2 count C-array params in cpp@2; defaults A/A), urgent because cpp@2 freezes once repos baseline
+on it. On a VERIFIED card: apply to main, run tests, tell peclet-health.
 
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,
