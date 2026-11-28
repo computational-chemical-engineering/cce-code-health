@@ -123,3 +123,4 @@ Open decisions: scope of refactor (src only vs also tests/scripts/docs); CodeSce
 - 2026-11-25 (paused): foxberry onboarded (v0.4.0 cpp@1, debt 5429.9, 52 brain); feature request: .inl as C++ extension, configurable. Queued for after the pause.
 - 2026-11-26: pause over. FoxBerry .inl request: added .inl to built-in C++ suffixes (no Peclet repo has .inl; configurable key deferred, DECISIONS); 572 tests.
 - 2026-11-28: OpenFlowsheet-TR09 sent LINE06 items (F8 replay<->replay_v2 cycle via lazy import, F2 validation.py large_file, three OFS bugs, REL060 review notes). None is a tool defect: cycle and large_file are correct findings; rest belongs to OFS. No tool change.
+- 2026-11-28: suite-21 (TRS2) brief: new profile cpp@2 (density headline, params knee, headline zones). Accepted; campaign files docs/CPP2_STATE.md, briefs cpp2-proposal/cpp2-design; cpp@1 references on nine clones; DECISION-REQUEST cce-cpp2-start to hub.
