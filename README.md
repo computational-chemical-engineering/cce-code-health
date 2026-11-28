@@ -262,6 +262,22 @@ body uses and the list does not name.
 members reached through an implicit `this` are not seen. Over 8 it shows the display smell
 `many_captures`. Suppress with `allow captures`.
 
+Profile `cpp@2` is `cpp@1` plus two changes (design in docs/cpp2/design.md). Params carry a soft knee: the
+excess over 5 parameters is charged 1.0 per parameter up to 5 more (6 to 10 parameters), then 0.25
+per parameter, so 11 parameters cost 5.25 (cpp@1: 6) and 20 cost 7.5 (cpp@1: 15), less than one
+CCN-25 function with 5 parameters (15). The scan also reports a density headline, `totals.headline`
+(and per `--group-depth` group): `score = 10 * exp(-rho / k)` with `rho = 1000 * debt / fn_nloc`,
+k = 260, over the C++ functions only (function NLOC, so the score does not change when functions
+move between files; Python functions and file smells stay out, they remain in `totals.debt`).
+Zone rows get the same `score` (`null` for a zone without C++ functions), and the SCAN line a
+`headline` token. An optional top-level table drops zones from the headline only:
+`[headline]` with `exclude_zones = ["device"]` (names from `[[zones]]`; zone rows, `totals.debt`,
+`diff` and the gate are unchanged, and an excluded zone keeps its own score). `[headline]` is a
+config error without zones, with an unknown or "-" zone, with every zone excluded, or when no
+active profile has a headline. The headline is display only and never gated. Switching a repo from
+cpp@1 to cpp@2 changes debt values (params), so take a new ratchet baseline at the switch; `diff` of
+the switching commit is judged under the base's cpp@1 config.
+
 `scan`, `diff`, `hotspots` and the gate's debt check cover C++ files. The gate's static rules
 `literals` and `public_api` and the self-test's literal mutation are Python-only: C++ static
 rules (public headers, literals) are not implemented yet, and C++ files are skipped there.

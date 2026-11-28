@@ -12,6 +12,9 @@ brain function there has CCN > 25 and NLOC > 70.
 
 cpp@1 (frozen in v0.3.0, after a Peclet run) keeps cpp@0's numbers, adds the metric captures
 (> 12, w0.5) and changes what is measured (cpp_rules; docs/CPP1_LAYERS.md).
+
+cpp@2 = cpp@1 + a soft knee on params (weight 1 up to 5 over the threshold, 0.25 beyond) + a
+density headline score (totals.headline, k 260; docs/cpp2/design.md).
 """
 from __future__ import annotations
 
@@ -64,6 +67,11 @@ class Profile:
     class_state_threshold: int = 8   # display smell class_state above this class state_writes
     clone_window: int = 3            # statements per clone window
     clone_min_nodes: int = 30        # AST nodes per clone window
+    # metric -> (knee_excess, weight_beyond): the excess over the threshold is charged at
+    # weights[m] up to knee_excess and at weight_beyond past it (cpp@2). {} = linear.
+    knees: dict = field(default_factory=dict)
+    # Density headline (cpp@2): score = 10 * exp(-1000 * debt / fn_nloc / headline_k). None: no headline.
+    headline_k: float | None = None
 
 
 PROFILES = {
@@ -98,6 +106,10 @@ PROFILES["python@1"] = replace(
     thresholds=dict(_PY0.thresholds, cognitive=9, bumps=1, params=4, boolops=1, state_writes=0, clones=0),
     weights=dict(_PY0.weights, state_writes=0.5, clones=0.2),
     py_rules=frozenset({"bump_runs", "cond_boolops", "state", "clones"}))
+
+# cpp@2 (docs/cpp2/design.md): cpp@1, params charged 1.0 per excess up to 5 and 0.25 beyond,
+# and a density headline (k 260, calibrated so the suite median stays at its cpp@1 value).
+PROFILES["cpp@2"] = replace(PROFILES["cpp@1"], name="cpp@2", knees={"params": (5, 0.25)}, headline_k=260.0)
 
 
 def get(name: str) -> Profile:

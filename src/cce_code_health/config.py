@@ -26,6 +26,8 @@ from . import gitio, profiles
 CONFIG_PATH = ".codehealth/config.toml"
 SCHEMA = 1
 ZONES_KEY = "zones"     # [[zones]]: the config key of zones.py, named only here
+HEADLINE_KEY = "headline"   # [headline]: exclude_zones, for profiles with a headline_k, named only here
+HEADLINE_KEYS = {"exclude_zones"}
 EXTENSIONS = {".py": "python",
               **dict.fromkeys((".cpp", ".cc", ".cxx", ".c++", ".hpp", ".hh", ".hxx", ".h", ".ipp", ".inl",
                                ".tpp", ".cu", ".cuh"), "cpp")}
@@ -56,6 +58,7 @@ class Config:
     docs: dict = field(default_factory=dict)           # raw [docs] table (docs.py, docstrings.py)
     other_profiles: dict = field(default_factory=dict)   # language -> Profile, not Python
     zones: list = field(default_factory=list)          # [[zones]] rules (zones.py); [] = no zones
+    headline: dict = field(default_factory=dict)       # [headline] table (zones.headline)
 
     def profile_for(self, path: str) -> profiles.Profile | None:
         lang = EXTENSIONS.get(Path(path).suffix)
@@ -83,7 +86,10 @@ def parse(text: str, source: str) -> Config:
         zones_bad = zones_check(zones)[1]
         if zones_bad:
             raise ValueError(f"{source}: " + "; ".join(zones_bad))
-    return Config(zones=list(zones), profile=python, include=list(scope.get("include", ["*"])),
+    headline_bad = _headline_problems(data, python, other)
+    if headline_bad:
+        raise ValueError(f"{source}: " + "; ".join(headline_bad))
+    return Config(zones=list(zones), headline=dict(data.get(HEADLINE_KEY, {})), profile=python, include=list(scope.get("include", ["*"])),
                   exclude=list(scope.get("exclude", [])), source=source,
                   gate=dict(data.get("gate", {})), hook=dict(data.get("hook", {})),
                   architecture=dict(data.get("architecture", {})), other_profiles=other,
@@ -110,6 +116,30 @@ def _profiles(data: dict) -> tuple[profiles.Profile, dict]:
     return python, out
 
 
+def _headline_problems(data: dict, python: profiles.Profile, other: dict) -> list[str]:
+    """Problems of the [headline] table (none when it is absent)."""
+    if HEADLINE_KEY not in data:
+        return []
+    t, where = data[HEADLINE_KEY], f"[{HEADLINE_KEY}]"
+    if not isinstance(t, dict):
+        return [f"{where} must be a table"]
+    bad = [f"{where}: unknown key {k!r} (known: {sorted(HEADLINE_KEYS)})" for k in sorted(set(t) - HEADLINE_KEYS)]
+    if not any(p.headline_k is not None for p in [python, *other.values()]):
+        bad.append(f"{where} needs a profile with a headline score (cpp@2)")
+    ex = t.get("exclude_zones", [])
+    if not isinstance(ex, list) or not all(isinstance(x, str) for x in ex):
+        return bad + [f"{where}: exclude_zones must be a list of zone names"]
+    rules = data.get(ZONES_KEY)
+    if not isinstance(rules, list) or not rules or not all(isinstance(r, dict) for r in rules):
+        return bad + [f"{where}: exclude_zones needs [[{ZONES_KEY}]]"] if ex else bad
+    names = list(dict.fromkeys(r.get("name") for r in rules))
+    bad += [f"{where}: exclude_zones names {x!r}, not a zone (zones: {', '.join(map(str, names))})"
+            for x in ex if x not in names]
+    if ex and not bad and set(ex) >= set(names):
+        bad.append(f"{where}: exclude_zones excludes every zone")
+    return bad
+
+
 def load(repo: Path, ref: str | None) -> Config:
     texts = gitio.read_files(repo, ref, [CONFIG_PATH]) if (
         ref is not None or (repo / CONFIG_PATH).is_file()) else {}
@@ -118,7 +148,7 @@ def load(repo: Path, ref: str | None) -> Config:
     return parse(texts[CONFIG_PATH], f"{ref or 'worktree'}:{CONFIG_PATH}")
 
 
-TOP_KEYS = {"schema", "profile", "profiles", "scope", "gate", "hook", "architecture", "docs", ZONES_KEY}
+TOP_KEYS = {"schema", "profile", "profiles", "scope", "gate", "hook", "architecture", "docs", ZONES_KEY, HEADLINE_KEY}
 HOOK_KEYS = {"enabled"}
 SCOPE_KEYS = {"include", "exclude"}
 GATE_KEYS = {"frozen", "frozen_cmd", "forbid", "literals", "public_api", "no_implicit_reexport", "keep_going", "prefix",
@@ -188,6 +218,18 @@ def check(text: str) -> tuple[list[str], list[str]]:
         zones_info, zones_bad = zones_check(data[ZONES_KEY])
         info += zones_info
         bad += zones_bad
+    if HEADLINE_KEY in data:
+        try:
+            python_p, other_p = _profiles(data)
+        except ValueError:
+            python_p, other_p = None, {}
+        if python_p is not None:
+            head_bad = _headline_problems(data, python_p, other_p)
+            bad += head_bad
+            if not head_bad:
+                k = next(p for p in [python_p, *other_p.values()] if p.headline_k is not None)
+                ex = data[HEADLINE_KEY].get("exclude_zones", [])
+                info.append(f"headline: k {k.headline_k:g} ({k.name}), zones out: {', '.join(ex) or 'none'}")
     if isinstance(data.get("profiles"), dict) and "cpp" in data["profiles"]:
         info += [f"WARNING [gate] {k} = true is not checked for C++ files (Python only; the check "
                  f"passes and says 'not checked')" for k in ("public_api", "literals") if gate.get(k)]

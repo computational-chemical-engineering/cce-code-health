@@ -37,7 +37,11 @@ def function_debt(fn: FunctionMetrics, p: Profile) -> tuple[float, dict]:
             continue
         excess = fn.value(m) - p.thresholds[m]
         if excess > 0 and not allowed(fn.allows, m):
-            parts[m] = round(p.weights[m] * excess, 3)
+            if m in p.knees:
+                knee, beyond = p.knees[m]
+                parts[m] = round(p.weights[m] * min(excess, knee) + beyond * max(0, excess - knee), 3)
+            else:
+                parts[m] = round(p.weights[m] * excess, 3)
     return round(sum(parts.values()), 3), parts
 
 

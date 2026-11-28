@@ -14,6 +14,7 @@ matches is in zone "-" (shown, never dropped).
 """
 from __future__ import annotations
 
+import math
 import re
 
 from . import config
@@ -110,9 +111,39 @@ def _names(rules: list[dict], reports: dict[str, dict]) -> list[str]:
     return names + ([UNMATCHED] if UNMATCHED in used else [])
 
 
-def zone_totals(reports: dict[str, dict], rules: list[dict]) -> dict[str, dict]:
+def headline_k(cfg) -> float | None:
+    """The k of the headline: that of the first active profile with a headline_k, else None."""
+    return next((p.headline_k for p in [cfg.profile, *cfg.other_profiles.values()]
+                 if p.headline_k is not None), None)
+
+
+def _headline_fns(reports: dict[str, dict], cfg, out: tuple = (), zone: str | None = None) -> list[dict]:
+    """Functions of files whose profile has a headline_k, outside the zones `out`; with `zone`,
+    only those in that zone."""
+    return [f for path, r in reports.items() if cfg.profile_for(path).headline_k is not None
+            for f in r["functions"]
+            if (f["zone"] == zone if zone is not None else f.get("zone") not in out)]
+
+
+def headline(reports: dict[str, dict], cfg, zone: str | None = None) -> dict | None:
+    """totals.headline (design: docs/cpp2/design.md): None when no active profile has a
+    headline_k; `zone` restricts it to one zone (zone rows ignore the exclusion)."""
+    k = headline_k(cfg)
+    if k is None:
+        return None
+    out = tuple(cfg.headline.get("exclude_zones", []))
+    fns = _headline_fns(reports, cfg, out, zone)
+    n = sum(f["nloc"] for f in fns)
+    d = sum(f["debt"] for f in fns)
+    rho = 1000 * d / n if n else 0.0
+    return {"score": round(10 * math.exp(-rho / k), 2) if n else 10.0, "debt": round(d, 2), "fn_nloc": n,
+            "debt_per_kloc": round(rho, 2), "k": k, "exclude_zones": list(out)}
+
+
+def zone_totals(reports: dict[str, dict], rules: list[dict], cfg=None) -> dict[str, dict]:
     """Per zone: function figures from the functions in the zone (debt per kNLOC over their
-    nloc), file figures from the files whose file zone it is (health weighted by nloc)."""
+    nloc), file figures from the files whose file zone it is (health weighted by nloc).
+    With a headline profile in `cfg`, a last key `score` (None: no such function in the zone)."""
     out = {}
     for z in _names(rules, reports):
         fns = [f for r in reports.values() for f in r["functions"] if f["zone"] == z]
@@ -128,16 +159,22 @@ def zone_totals(reports: dict[str, dict], rules: list[dict]) -> dict[str, dict]:
                   "health": round(sum(r["health"] * r["nloc"] for r in files) / nloc, 2) if nloc else 10.0,
                   "file_smells": sum(len(r["file_smells"]) for r in files),
                   "errors": sum(r["error"] is not None for r in files)}
+        if cfg is not None and headline_k(cfg) is not None:
+            h = headline(reports, cfg, z)
+            out[z]["score"] = h["score"] if h["fn_nloc"] else None
     return out
 
 
 def table(zt: dict[str, dict]) -> list[str]:
     """Scan's zone table."""
+    score = any("score" in x for x in zt.values())
     rows = [f"{'zone':20} {'files':>5} {'nloc':>6} {'fns':>5} {'fn_nloc':>7} {'debt':>8} "
-            f"{'/kNLOC':>7} {'w/debt':>6} {'brain':>5} {'health':>6}"]
+            f"{'/kNLOC':>7} {'w/debt':>6} {'brain':>5} {'health':>6}" + (f" {'score':>6}" if score else "")]
     rows += [f"{z[-20:]:20} {x['files']:5} {x['nloc']:6} {x['functions']:5} {x['fn_nloc']:7} "
              f"{x['debt']:8.1f} {x['debt_per_kloc']:7.1f} {x['functions_with_debt']:6} "
-             f"{x['brain_functions']:5} {x['health']:6.1f}" for z, x in zt.items()]
+             f"{x['brain_functions']:5} {x['health']:6.1f}"
+             + (f" {'-' if x['score'] is None else format(x['score'], '.2f'):>6}" if score else "")
+             for z, x in zt.items()]
     return rows
 
 

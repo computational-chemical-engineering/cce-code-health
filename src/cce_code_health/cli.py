@@ -91,24 +91,28 @@ def _analyze(path: str, text: str, p):
     return analyze(path, text, p.varargs_params, p.py_rules, p.clone_window, p.clone_min_nodes)
 
 
-def totals(reports: dict[str, dict]) -> dict:
+def totals(reports: dict[str, dict], cfg: config.Config | None = None) -> dict:
     nloc = sum(r["nloc"] for r in reports.values())
     debt = sum(r["debt"] for r in reports.values())
     health = sum(r["health"] * r["nloc"] for r in reports.values()) / nloc if nloc else 10.0
     fns = [f for r in reports.values() for f in r["functions"]]
-    return {"files": len(reports), "functions": len(fns), "nloc": nloc,
+    out = {"files": len(reports), "functions": len(fns), "nloc": nloc,
             "debt": round(debt, 2), "debt_per_kloc": round(1000 * debt / nloc, 2) if nloc else 0.0,
             "health": round(health, 2),
             "functions_with_debt": sum(f["debt"] > 0 for f in fns),
             "brain_functions": sum(f["brain"] for f in fns),
             "file_smells": sum(len(r["file_smells"]) for r in reports.values()),
             "errors": sum(r["error"] is not None for r in reports.values())}
+    head = zones.headline(reports, cfg) if cfg is not None else None
+    if head is not None:
+        out["headline"] = head
+    return out
 
 
 SCAN_SCHEMA = 1     # scan JSON layout, documented in README "Scan JSON"; bumped on any breaking change
 
 
-def group_totals(reports: dict[str, dict], depth: int) -> dict[str, dict]:
+def group_totals(reports: dict[str, dict], depth: int, cfg: config.Config | None = None) -> dict[str, dict]:
     """totals() per directory prefix of `depth` path components (a file in a shallower
     directory is grouped under its own directory)."""
     if depth < 1:
@@ -117,7 +121,7 @@ def group_totals(reports: dict[str, dict], depth: int) -> dict[str, dict]:
     for path, r in reports.items():
         parts = path.split("/")[:-1]
         by.setdefault("/".join(parts[:depth]) or ".", {})[path] = r
-    return {g: totals(rs) for g, rs in sorted(by.items())}
+    return {g: totals(rs, cfg) for g, rs in sorted(by.items())}
 
 
 def backends() -> dict:
@@ -148,9 +152,9 @@ def cmd_scan(a) -> int:
     ref = gitio.rev(repo, a.ref) if a.ref else None
     cfg = _load(a, repo, ref)
     reports = analyze_ref(repo, ref, cfg)
-    t = totals(reports)
-    groups = group_totals(reports, a.group_depth) if a.group_depth else None
-    zt = zones.zone_totals(reports, cfg.zones) if cfg.zones else None
+    t = totals(reports, cfg)
+    groups = group_totals(reports, a.group_depth, cfg) if a.group_depth else None
+    zt = zones.zone_totals(reports, cfg.zones, cfg) if cfg.zones else None
     write_json(a.json, {"meta": meta(repo, cfg, ref=ref or "worktree", schema=SCAN_SCHEMA), "totals": t,
                         "files": reports, **({"groups": groups} if groups is not None else {}),
                         **({"zones": zt} if zt is not None else {})})
@@ -165,9 +169,13 @@ def cmd_scan(a) -> int:
                   f"{x['brain_functions']:5}")
     if zt is not None:
         print("\n" + "\n".join(zones.table(zt)))
+    h = t.get("headline")
+    head = "" if h is None else (
+        f"headline {h['score']:.2f} ({h['debt_per_kloc']}/kNLOC of {h['fn_nloc']} fn NLOC, k {h['k']:g}"
+        + (f", out: {', '.join(h['exclude_zones'])}" if h["exclude_zones"] else "") + "), ")
     print(f"SCAN {repo.name}@{(ref or 'worktree')[:10]} profile={cfg.label()}: "
           f"{t['files']} files, {t['nloc']} NLOC, debt {t['debt']} ({t['debt_per_kloc']}/kNLOC), "
-          f"health {t['health']}, functions with debt {t['functions_with_debt']}/{t['functions']}, "
+          f"{head}health {t['health']}, functions with debt {t['functions_with_debt']}/{t['functions']}, "
           f"brain {t['brain_functions']}, file smells {t['file_smells']}, errors {t['errors']}")
     return 0
 
