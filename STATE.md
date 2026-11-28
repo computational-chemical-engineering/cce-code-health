@@ -47,7 +47,14 @@ Before any tag: Desk card for public names cpp@2, [headline], exclude_zones. par
 switch suite to cpp@2 repo by repo (peclet-health), params base weight unchanged.
 OPEN: DECISION-REQUEST cce-cpp2-numbers sent to hub 2026-11-29 (Q1 k 260 or 270, k_exact 269.1;
 Q2 count C-array params in cpp@2; defaults A/A), urgent because cpp@2 freezes once repos baseline
-on it. On a VERIFIED card: apply to main, run tests, tell peclet-health.
+on it. Filed by hub as one card, options A k260+counted (rec), B k270+counted, C k260+uncounted,
+D k270+uncounted. Verify --action exactly: "Commit cpp@2 with headline k = <k> and C-style array
+parameters <counted in params (cpp@2 only; cpp@0 and cpp@1 byte-identical) | left uncounted
+(deferred to cpp@3)> to cce-code-health main, and tell peclet-health." On VERIFIED: apply, test, tell peclet-health.
+Prepared: array_params rule on local branch cpp2-arrays (worktree ../cce-code-health-arrays, own .venv,
+6e1dd6f, 607 tests, cpp@0/1 identical on nine clones). A/B: merge it (+ k edit for B), add DECISIONS row,
+push, delete worktree. C/D: delete branch and worktree (D: k edit only). Fresh clones + cmp.sh in this
+session's scratchpad (cmp.sh scans nine clones x cpp@0/1/2 on both venvs).
 
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,
