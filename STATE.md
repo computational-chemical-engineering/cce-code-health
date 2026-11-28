@@ -43,7 +43,7 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 Pause ended 2026-11-26 13:00 (hub). Reactive work, plus campaign cpp@2 (from 2026-11-28; state
 docs/CPP2_STATE.md, read it next): suite-21 brief, DECISION-REQUEST cce-cpp2-start at hub (push to main
 waits for a VERIFIED card; work on local branch cpp2, worktree ../cce-code-health-cpp2).
-  Card cce-cpp2-start filed (open). Verifier action text for A (verbatim): "Build the opt-in C++ profile
+  Card cce-cpp2-start VERIFIED A 2026-11-28 (key 032ee0a5ae620a90, signed 16:02Z); write `executed` after the push. Verifier action text for A (verbatim): "Build the opt-in C++ profile
   cpp@2 per suite-21's brief of 2026-11-28 and push it to cce-code-health main without a tag, only if the
   full test suite passes and cpp@0 and cpp@1 outputs stay byte-identical; otherwise push nothing."
   B: "Build cpp@2 on a local branch only; nothing is pushed until the user has reviewed it on a new card."
