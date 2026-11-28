@@ -75,9 +75,11 @@ Gates the design pass adds are appended below, before their runs.
 | G7 | PASS | k_exact 258.7 in [255, 265) |
 | G8 | PASS | dem device out 7.36, 548c66b 6.19; zone rows and totals.debt identical; config errors tested |
 
-Next: think review of the diff (running), then rebase cpp2 on main, ff-merge, push (Desk card A
-conditions met: suite passes, cpp@0/cpp@1 outputs identical), write `executed` on cce-cpp2-start,
-reply to suite-21 with the commit. Before a tag: Desk card for public names cpp@2, [headline], exclude_zones.
+Review (think, Opus): no blockers; fixes taken in 170d661 (null headline at fn_nloc 0, repeated zone and
+two-k errors, doc match). After fixes: 598 passed, G0/G0b identical again, G6 unchanged.
+Pushed to main 2026-11-28 under Desk card cce-cpp2-start A (executed written). Campaign closed except:
+before a tag, a Desk card for the public names cpp@2, [headline], exclude_zones (as cce-zones-name).
+G3 miss stands: passing it needs a lower params base weight, outside the approved proposal (user's call).
 
 ## Open decisions (defaults)
 
