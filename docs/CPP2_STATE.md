@@ -58,13 +58,26 @@ Gates the design pass adds are appended below, before their runs.
 
 ## Position
 
-2026-11-28: brief accepted; Desk card cce-cpp2-start VERIFIED A (push to main, no tag, only if the
-full suite passes and cpp@0/cpp@1 outputs stay byte-identical). think design pass done: docs/cpp2/design.md
-(knee 5/0.25, headline 10*exp(-rho/260) over cpp@2 function debt/NLOC, `[headline] exclude_zones`).
-Predicted miss: G3 (dem params share 48.3 %, pnm thin top-20 7); judged as written, aim gated by G3b.
-Next: implementation on branch cpp2 (worktree ../cce-code-health-cpp2, own .venv), brief
-docs/briefs/cpp2-implement.md; then gates G0-G8 judged by the orchestrator; push only if G0/G0b pass.
-Before a tag: Desk card for the public names cpp@2, [headline], exclude_zones.
+2026-11-28: implemented on branch cpp2 (0ca178e, implement agent, Sonnet; 594 tests). Gate results
+(orchestrator, cpp2 worktree code, nine clones + DSMC python@1 at 2e0c49e):
+
+| gate | result | numbers |
+|---|---|---|
+| G0 | PASS | 594 passed; scan JSON (meta.version masked) identical on nine clones + DSMC |
+| G0b | PASS | scan stdout and `config --check` identical, same ten repos |
+| G1 | PASS | tests/test_cpp2.py::test_headline_is_split_invariant; prototype split delta 0.000 in all nine |
+| G2 | PASS | dem 548c66b -> e1aed81: 6.54 -> 7.40 (+0.86; cpp@1 +0.07) |
+| G3 | MISS | dem params share 48.3 % (> 35 %); thin in top 20: dem 0, pnm 7 (> 4). Predicted by design s2 |
+| G3b | PASS | thin in top 5 = 0 in amr, core, dem, flow, pnm, voro; top 10 dem 0, pnm 1; dem top 20 0 |
+| G4 | PASS | unit tests (knee: 10 -> 5.0, 11 -> 5.25; excess 3 step 1.0) |
+| G5 | PASS | unit tests (exclude zone: other zones only, rows, debt, verdicts unchanged) |
+| G6 | PASS | ten scans: debts and scores equal to the prototype (amr 710.1/8.02 ... dem-548c66b 1326.8/6.54) |
+| G7 | PASS | k_exact 258.7 in [255, 265) |
+| G8 | PASS | dem device out 7.36, 548c66b 6.19; zone rows and totals.debt identical; config errors tested |
+
+Next: think review of the diff (running), then rebase cpp2 on main, ff-merge, push (Desk card A
+conditions met: suite passes, cpp@0/cpp@1 outputs identical), write `executed` on cce-cpp2-start,
+reply to suite-21 with the commit. Before a tag: Desk card for public names cpp@2, [headline], exclude_zones.
 
 ## Open decisions (defaults)
 
