@@ -10,7 +10,7 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 ## Position (2026-11-19)
 
-- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 605 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
+- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 607 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
 - Work is reactive: adopter sessions report tool issues; each fix is committed, pushed to
   main, the commit id sent back, and one line appended to docs/STATE_LOG.md.
 - Adopters and where they stand:
@@ -45,16 +45,8 @@ Pause ended 2026-11-26 13:00 (hub). Reactive work. Campaign cpp@2 DONE 2026-11-2
 Before any tag: Desk card for public names cpp@2, [headline], exclude_zones. param_names fix
 (captures see View parameters, cpp@2 only) for peclet-health 2026-11-28. User 2026-11-28 (via suite-b8):
 switch suite to cpp@2 repo by repo (peclet-health), params base weight unchanged.
-OPEN: DECISION-REQUEST cce-cpp2-numbers sent to hub 2026-11-29 (Q1 k 260 or 270, k_exact 269.1;
-Q2 count C-array params in cpp@2; defaults A/A), urgent because cpp@2 freezes once repos baseline
-on it. Filed by hub as one card, options A k260+counted (rec), B k270+counted, C k260+uncounted,
-D k270+uncounted. Verify --action exactly: "Commit cpp@2 with headline k = <k> and C-style array
-parameters <counted in params (cpp@2 only; cpp@0 and cpp@1 byte-identical) | left uncounted
-(deferred to cpp@3)> to cce-code-health main, and tell peclet-health." On VERIFIED: apply, test, tell peclet-health.
-Prepared: array_params rule on local branch cpp2-arrays (worktree ../cce-code-health-arrays, own .venv,
-6e1dd6f, 607 tests, cpp@0/1 identical on nine clones). A/B: merge it (+ k edit for B), add DECISIONS row,
-push, delete worktree. C/D: delete branch and worktree (D: k edit only). Fresh clones + cmp.sh in this
-session's scratchpad (cmp.sh scans nine clones x cpp@0/1/2 on both venvs).
+Desk card cce-cpp2-numbers A VERIFIED and executed 2026-11-29: k 260 kept, C-array params counted in cpp@2
+(rule array_params, ce7451e; docs 5c15fd9); peclet-health told to pin 5c15fd9. 607 tests. Open before a tag: names card.
 
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,
