@@ -62,6 +62,8 @@ byte-identity script /tmp/claude-1000/-home-eajfpeters-Code/4c980d79-9d8f-4423-b
 `gh repo clone computational-chemical-engineering/peclet-<name> -- --depth 1`; cpp@0 baseline base.toml: debt 10899.5,
 brain 89); conservation /tmp/claude-1000/-home-eajfpeters-Code/54215b1c-269c-47f3-8708-9fa8bc19bd46/scratchpad/conserve.py PECLET_DIR;
 capture stats /tmp/claude-1000/-home-eajfpeters-Code/04d9439e-3ffc-4be1-b736-2e124d39fd21/scratchpad/capstats.py SCANDIR PECLET_DIR.
+Jobs over a few minutes (clone scans, cmp.sh): `jobrun --expect SECONDS NAME CMD...`, then `jobwait NAME` with
+run_in_background (hub's jobwatch, 2026-12-05; ~/session_communicator/shared/jobwatch/README.md).
 Run pytest as `.venv/bin/python -m pytest` (a PATH= prefix breaks 49 tier tests: exit 127).
 Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A on Desk card cce-zones-name (VERIFIED, executed).
 
