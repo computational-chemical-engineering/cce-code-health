@@ -75,6 +75,8 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
   (A rec: keep default-fail + python@2/cpp@3 score marked code; B keep, no scoring; C warn unless strict).
   On VERIFIED: A/B note in DECISIONS and python@2/cpp@3 design; C: make it a warning unless strict.
   Deferred: pass-through detector (python@2), --moved. Verdict docs/briefs/antigaming-verdict.md.
+  OFS adopted (53e9de5f: pin 73465f0, [diff] strict = true; max_relocated unset: per-file fails CH07's planned
+  moves into new files). OFS CH07 rule now: module-set cognitive total may not rise.
 
 - python@1 campaign CLOSED: v0.4.0 tagged 6f5bc28 (Desk cce-v040-release B VERIFIED, executed).
   pymrm c2 runs on it (pinned ffc4a30, same code). S6 interface (literals_removed-only) passed, S7, S8 too;
@@ -82,7 +84,8 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
 
 ## Later (not started)
 
-CodeScene calibration (user: later); benchmark tiers that skip or relax when the step's
+Module-set-aware `[diff] max_relocated` (OFS 2026-12-19: debt rising outside a named file set / the set's
+fall, so planned moves into new files inside the set pass). CodeScene calibration (user: later); benchmark tiers that skip or relax when the step's
 changed code is not run by the workload (pymrm c1: bench false rejections under load); restructure-mode warning for tests that patch a moved
 name; docs-sync review lane, exemplars, C++ D1/D2 and public-header
 rules; restructure with build-file edits; the flaky
