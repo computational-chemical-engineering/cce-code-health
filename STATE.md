@@ -10,7 +10,7 @@ Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
 ## Position (2026-11-19)
 
-- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 607 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
+- Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 623 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
 - Work is reactive: adopter sessions report tool issues; each fix is committed, pushed to
   main, the commit id sent back, and one line appended to docs/STATE_LOG.md.
 - Adopters and where they stand:
@@ -46,7 +46,7 @@ Before any tag: Desk card for public names cpp@2, [headline], exclude_zones. par
 (captures see View parameters, cpp@2 only) for peclet-health 2026-11-28. User 2026-11-28 (via suite-b8):
 switch suite to cpp@2 repo by repo (peclet-health), params base weight unchanged.
 Desk card cce-cpp2-numbers A VERIFIED and executed 2026-11-29: k 260 kept, C-array params counted in cpp@2
-(rule array_params, ce7451e; docs 5c15fd9); peclet-health told to pin 5c15fd9. 607 tests. Open before a tag: names card.
+(rule array_params, ce7451e; docs 5c15fd9); peclet-health told to pin 5c15fd9. 623 tests. Open before a tag: names card.
 
 python@1 campaign closed (docs/PY1_STATE.md is history).
 Campaign cpp@1 + zones CLOSED: v0.3.0 tagged 2026-11-17 at a2c3829 (Desk card cce-v030-release VERIFIED A,
@@ -69,10 +69,12 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
 
 ## Open requests
 
-- 2026-12-19 OpenFlowsheet-TR09 (user's worry): anti-gaming countermeasures for `diff` (conserved total,
-  pass-through extraction, displacement, coupling, config/suppression changes, --moved). Brief
-  docs/briefs/antigaming-design.md; think (Opus xhigh) triage running, verdict to
-  docs/briefs/antigaming-verdict.md. Next: read verdict, implement adopted items, reply to OFS with commit.
+- 2026-12-19 anti-gaming (OFS report, user's worry): DONE on main eed1215 (added backend ignore marker
+  fails diff/gate by default), a6d0297 (shape, debt flow, left-scope lines), 73465f0 ([diff] strict,
+  max_relocated, config-change warning). 623 tests. OFS told. OPEN: Desk card cce-antigaming-markers
+  (A rec: keep default-fail + python@2/cpp@3 score marked code; B keep, no scoring; C warn unless strict).
+  On VERIFIED: A/B note in DECISIONS and python@2/cpp@3 design; C: make it a warning unless strict.
+  Deferred: pass-through detector (python@2), --moved. Verdict docs/briefs/antigaming-verdict.md.
 
 - python@1 campaign CLOSED: v0.4.0 tagged 6f5bc28 (Desk cce-v040-release B VERIFIED, executed).
   pymrm c2 runs on it (pinned ffc4a30, same code). S6 interface (literals_removed-only) passed, S7, S8 too;
