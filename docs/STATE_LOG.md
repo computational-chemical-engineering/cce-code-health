@@ -132,3 +132,4 @@ Open decisions: scope of refactor (src only vs also tests/scripts/docs); CodeSce
 - 2026-12-19: OpenFlowsheet-TR09 anti-gaming report (6 countermeasures for diff). Brief docs/briefs/antigaming-design.md, think triage started; OFS acked.
 - 2026-12-19: anti-gaming landed: eed1215 marker failure (default-on), a6d0297 shape/debt-flow/left-scope, 73465f0 [diff] strict/max_relocated/config-change. think (Opus xhigh) verdict docs/briefs/antigaming-verdict.md. 623 tests. OFS told; Desk card cce-antigaming-markers open.
 - 2026-12-19: OFS adopted anti-gaming (53e9de5f: pin 73465f0, strict on). Asks a module-set-aware max_relocated later (in STATE Later). No reply needed.
+- 2026-12-19: Desk card cce-antigaming-markers A VERIFIED, executed: default-fail kept; python@2/cpp@3 plan to score marked code (py1/design.md, cpp2/design.md).

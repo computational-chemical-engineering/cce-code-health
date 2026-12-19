@@ -71,9 +71,8 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
 
 - 2026-12-19 anti-gaming (OFS report, user's worry): DONE on main eed1215 (added backend ignore marker
   fails diff/gate by default), a6d0297 (shape, debt flow, left-scope lines), 73465f0 ([diff] strict,
-  max_relocated, config-change warning). 623 tests. OFS told. OPEN: Desk card cce-antigaming-markers
-  (A rec: keep default-fail + python@2/cpp@3 score marked code; B keep, no scoring; C warn unless strict).
-  On VERIFIED: A/B note in DECISIONS and python@2/cpp@3 design; C: make it a warning unless strict.
+  max_relocated, config-change warning). 623 tests. OFS told. Desk card cce-antigaming-markers A VERIFIED,
+  executed: default-fail stays; python@2 (complexipy no_ignore) and cpp@3 score marked code (design docs).
   Deferred: pass-through detector (python@2), --moved. Verdict docs/briefs/antigaming-verdict.md.
   OFS adopted (53e9de5f: pin 73465f0, [diff] strict = true; max_relocated unset: per-file fails CH07's planned
   moves into new files). OFS CH07 rule now: module-set cognitive total may not rise.

@@ -123,3 +123,7 @@ top 5 / top 10, cpp@1 -> cpp@2: pnm 1 -> 0 / 2 -> 1, dem 0 -> 0 / 2 -> 0, amr, c
   rest. Nine clones at HEAD 2026-11-29: cpp@0/cpp@1 byte-identical; cpp@2 debt core 521.3 -> 567.3,
   voro 997.8 -> 1049.0, flow 3723.6 -> 3779.3, amr +4.2, pnm +1.0, rest unchanged; headline core
   8.23 -> 8.09, voro 7.09 -> 6.96, flow 7.09 -> 7.06; suite median 7.31 (dem) and k_exact 269.1 unchanged.
+- cpp@3 candidate (user, Desk card cce-antigaming-markers A, 2026-12-19): score code lizard drops for
+  `#lizard forgive` (also `forgive(...)`) and after a comment containing GENERATED CODE, for example by
+  blanking those comments before lizard runs. cpp@0 to cpp@2 keep lizard's behaviour; `diff` and the gate
+  fail an added marker (eed1215).

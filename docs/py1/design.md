@@ -119,6 +119,12 @@ parameter whose only use is unpacking in the first statement counts as its arity
 `K["c1"]` of a dict parameter: as its distinct keys). Meanwhile review rejects it (seed playbook,
 anti-pattern "Tuple bag for a parameter target").
 
+Known blind spot (anti-gaming, 2026-12-19): complexipy skips a function marked `# noqa: complexipy`
+or `# complexipy: ignore`, so python@0/python@1 score its cognitive complexity 0. `diff` and the gate
+fail an added marker (eed1215). python@2 (user, Desk card cce-antigaming-markers A): score marked
+code anyway, via complexipy 8.3.0's `code_complexity(..., no_ignore=True)`. Scan numbers change only
+where a marker exists.
+
 ## 4. Short-block duplication (intra-file, AST)
 
 The step sequences in solve.py differ in access paths (`be` vs `self.be`) and constants, so no
