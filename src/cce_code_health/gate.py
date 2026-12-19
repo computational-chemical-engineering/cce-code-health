@@ -1558,7 +1558,7 @@ def debt_check(repo: Path, base: str, cfg: config.Config, changes,
     Class-state ratchet (python@1, report.class_state_rises): class state_writes over the touched
     files may not rise, an error in refactor, restructure and interface `mode`, a note in
     optimize mode (a cache field is legitimate there)."""
-    from .cli import analyze_ref, new_errors  # noqa: PLC0415 (cli imports this module)
+    from .cli import analyze_ref, new_errors, new_ignore_markers  # noqa: PLC0415 (cli imports this module)
     from .report import class_state_rises, new_brains, new_file_smells, size_smells  # noqa: PLC0415
     bp = {b for _, b, _ in changes if b and cfg.in_scope(b)}
     hp = {h for _, _, h in changes if h and cfg.in_scope(h)}
@@ -1571,7 +1571,7 @@ def debt_check(repo: Path, base: str, cfg: config.Config, changes,
         def _state(rs):
             return sum(f["debt_parts"].get("state_writes", 0) for r in rs.values() for f in r["functions"])
         db, dh = db - _state(rb), dh - _state(rh)
-    errors = new_errors(rb, rh, changes)
+    errors = new_errors(rb, rh, changes) + new_ignore_markers(repo, base, None, cfg, changes)
     if smells is not None:
         smells["size"] = [size_smells(rb), size_smells(rh)]
     # a file that crosses a file-size or duplication threshold fails here, at the step that

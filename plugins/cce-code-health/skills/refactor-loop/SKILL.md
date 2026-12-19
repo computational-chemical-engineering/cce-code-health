@@ -173,5 +173,6 @@ accepted/attempted; gate-fails by tier; top recipes; anything needing a human de
   literals, public names or signatures in a refactor step.
 - Touch tests, references, benchmarks, config, frozen files or the playbook in a refactor
   commit.
-- Add `codehealth: allow` suppressions.
+- Add `codehealth: allow` suppressions or backend ignore comments (`# noqa: complexipy`,
+  `#lizard forgive`, `GENERATED CODE`); the gate fails the latter.
 - Mix refactor and optimize changes.

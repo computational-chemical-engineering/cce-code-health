@@ -84,6 +84,41 @@ def new_errors(rb: dict[str, dict], rh: dict[str, dict], changes) -> list[str]:
             if hp in rh and rh[hp]["error"] and not (bp in rb and rb[bp]["error"])]
 
 
+# Backend ignore markers: complexipy drops a function whose def line carries one (cognitive 0); lizard
+# drops the function after `#lizard forgive` (also `forgive(...)`, not `forgives(...)`, which only
+# silences its own warnings) and stops reading a file at a comment containing GENERATED CODE. Either
+# would score as a debt fall, so a touched file may not gain one (docs/briefs/antigaming-verdict.md).
+IGNORE_MARKERS = {
+    "python": re.compile(r"(?i)#\s*(?:noqa\s*:\s*complexipy|complexipy\s*:\s*ignore)"),
+    "cpp": re.compile(r"(?://|/\*)\s*#lizard forgive(?!s\(| global)|GENERATED CODE"),
+}
+
+
+def _marker_lines(text: str, pattern) -> list[tuple[int, str]]:
+    return [(i, ln.strip()) for i, ln in enumerate(text.splitlines(), 1) if pattern.search(ln)]
+
+
+def new_ignore_markers(repo: Path, base: str, head: str | None, cfg: config.Config, changes) -> list[str]:
+    """Backend ignore markers a touched in-scope file gained (by count, against its base version):
+    one failure per head marker line whose text the base file does not carry as often."""
+    pairs = [(bp, hp) for _, bp, hp in changes if hp and cfg.in_scope(hp)]
+    old = gitio.read_files(repo, base, [bp for bp, _ in pairs if bp])
+    new = gitio.read_files(repo, head, [hp for _, hp in pairs])
+    out = []
+    for bp, hp in pairs:
+        pattern = IGNORE_MARKERS.get(cfg.profile_for(hp).language)
+        if pattern is None or hp not in new:
+            continue
+        before = [t for _, t in _marker_lines(old.get(bp or "", ""), pattern)]
+        for line, text in _marker_lines(new[hp], pattern):
+            if text in before:
+                before.remove(text)
+            else:
+                out.append(f"{hp}:{line}: added backend ignore marker ({text[:60]}); the backend would "
+                           f"drop the code and score it 0 (use `allow <smell> -- reason`)")
+    return out
+
+
 def _analyze(path: str, text: str, p):
     if p.language == "cpp":
         from .cpp_backend import analyze as analyze_cpp  # noqa: PLC0415 (needs lizard)
@@ -207,6 +242,7 @@ def cmd_diff(a) -> int:
     if dh > db + EPS:
         failures.append(f"debt over touched files rose {db:.2f} -> {dh:.2f}")
     failures += new_errors(rb, rh, ch)
+    failures += new_ignore_markers(repo, base, head, cfg, ch)
     counterpart = {c[2]: c[1] for c in ch if c[2]}
     smell_errors, smell_notes = new_file_smells(rb, rh, ch)
     failures += smell_errors

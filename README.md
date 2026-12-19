@@ -108,6 +108,12 @@ Suppress a smell for one function with a comment on the line above it or on its 
 line; the reason is mandatory and every new suppression is listed by `diff`:
 `# codehealth: allow params -- public API, kept for compatibility`.
 File-level smells use `allow-file`.
+The backends' own ignore comments are not suppressions: complexipy drops a function marked
+`# noqa: complexipy` or `# complexipy: ignore`, lizard drops the function after `#lizard forgive`
+and stops reading a file at a comment containing `GENERATED CODE`, and the dropped code would
+score 0 debt. `diff` and the gate's `debt` check therefore fail when a touched file gains such a
+comment (`added backend ignore marker`); existing ones pass unchanged. Scan numbers are not
+affected.
 A Python file with a SyntaxWarning (an invalid escape such as `"\p"`) is still scored; every
 command prints one `codehealth: note: <path>:<line>: ...` line per warning instead of Python's
 `<unknown>:<line>` warning per parse.

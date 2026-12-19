@@ -47,6 +47,8 @@ fix it in the next edit: simplify the named function along the lines above. If t
 is deliberate (for example a numerical kernel that is clearer as one function), say so in
 your reply to the user with the reason; do not add a `codehealth: allow` suppression
 unless the user agrees, and then always with `-- reason`.
+Never add a backend ignore comment (`# noqa: complexipy`, `# complexipy: ignore`,
+`#lizard forgive`, a `GENERATED CODE` comment): it hides the code from the score, and `diff` fails it.
 
 ## Docs (repos with a `[docs]` table)
 
