@@ -56,3 +56,52 @@ def test_lizard_forgives_metric_list_is_harmless(tmp_path, capsys):
     (tmp_path / "src/a.cpp").write_text("/* #lizard forgives(ccn) */\n" + CPP)   # lizard keeps f
     main(["diff", "--repo", str(tmp_path)])
     assert "ignore marker" not in capsys.readouterr().out
+
+
+# Review aids (info only): shape over the touched files, debt flow between files, files that leave scope.
+
+HALF = "def {name}(x):\n    y = 0\n" + "".join(
+    f"    if x == {i}:\n        for j in range(x):\n            if j and x or j:\n                y += j\n"
+    for i in range(3)) + "    return y\n"
+
+
+def _commit_all(repo, msg):
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", msg)
+
+
+def test_shape_row_shows_a_split_keeps_cognitive(repo, capsys):
+    edit(repo, "pkg/mod.py", MOD + "\n\n" + BIG.format(mark=""))
+    _commit_all(repo, "big")
+    split = HALF.format(name="_a") + "\n\n" + HALF.format(name="_b") + "\n\ndef big(x):\n    return _a(x) + _b(x)\n"
+    edit(repo, "pkg/mod.py", MOD + "\n\n" + split)
+    main(["diff", "--repo", str(repo), "--json", str(repo.parent / "d.json")])
+    out = capsys.readouterr().out
+    import json
+    shape = json.loads((repo.parent / "d.json").read_text())["shape"]["python"]
+    assert shape["base"]["functions"] == 2 and shape["head"]["functions"] == 4
+    assert shape["head"]["cognitive"] == shape["base"]["cognitive"] - 0    # pure split: flat
+    assert f"shape (touched, python): functions 2 -> 4, cognitive {shape['base']['cognitive']} -> " in out
+
+
+def test_debt_flow_of_a_move_between_files_is_relocated_share_one(repo, capsys):
+    edit(repo, "pkg/mod.py", MOD + "\n\n" + BIG.format(mark=""))
+    _commit_all(repo, "big")
+    edit(repo, "pkg/mod.py", MOD)
+    edit(repo, "pkg/other.py", BIG.format(mark=""))
+    git(repo, "add", "pkg/other.py")
+    main(["diff", "--repo", str(repo), "--json", str(repo.parent / "d.json")])
+    out = capsys.readouterr().out
+    import json
+    flow = json.loads((repo.parent / "d.json").read_text())["debt_flow"]
+    assert flow["fell_files"] == 1 and flow["rose_files"] == 1 and flow["relocated_share"] == 1.0
+    assert "debt flow: fell" in out and "(relocated share 1.00)" in out
+
+
+def test_rename_out_of_scope_warns(repo, capsys):
+    edit(repo, "pkg/big.py", BIG.format(mark=""))
+    _commit_all(repo, "big")
+    (repo / "out").mkdir()
+    git(repo, "mv", "pkg/big.py", "out/big.py")
+    main(["diff", "--repo", str(repo)])
+    assert "WARNING left scope: pkg/big.py -> out/big.py (debt " in capsys.readouterr().out

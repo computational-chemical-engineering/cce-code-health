@@ -14,7 +14,7 @@ from pathlib import Path
 
 import tempfile
 
-from . import __version__, architecture, config, coupling, gitio, zones
+from . import __version__, architecture, config, coupling, flow, gitio, zones
 from . import gate as gatemod
 from .hook import cmd_hook
 from .duplication import duplicated_lines
@@ -266,6 +266,10 @@ def cmd_diff(a) -> int:
         if abs(d1 - d0) > EPS:
             name = hp if bp in (None, hp) else f"{bp} -> {hp}"
             rows.append(f"  {st} {name}: debt {d0:.1f} -> {d1:.1f}")
+    lang = lambda p: cfg.profile_for(p).language  # noqa: E731
+    shp, dfl, gone = flow.shape_compare(rb, rh, lang), flow.debt_flow(rb, rh, ch), flow.left_scope(rb, ch, cfg.in_scope)
+    rows += flow.shape_rows(shp) + flow.debt_flow_row(dfl)
+    rows += [f"  WARNING left scope: {g['from']} -> {g['to']} (debt {g['debt']:.1f})" for g in gone]
     zc = zones.compare(rb, rh, cfg.zones, ch) if cfg.zones else None
     rows += [f"  zone {z}: debt {x['debt_before']:.1f} -> {x['debt_after']:.1f}, new brains {x['new_brains']}"
              for z, x in (zc or {}).items()]
@@ -305,6 +309,7 @@ def cmd_diff(a) -> int:
     write_json(a.json, {"meta": meta(repo, cfg, base=base, head=head or "worktree"),
                         "debt_base": round(db, 3), "debt_head": round(dh, 3),
                         "failures": failures, "notes": smell_notes, "base": rb, "head": rh,
+                        "shape": shp, "debt_flow": dfl, "left_scope": gone,
                         **({"architecture_improvements": arch[1]} if arch else {}),
                         **({"zones": zc} if zc is not None else {}),
                         **({"docs": {"warnings": doc_res.warnings, "notes": doc_res.notes,

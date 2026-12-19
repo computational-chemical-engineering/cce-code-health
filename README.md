@@ -32,6 +32,15 @@ Exit codes: 0 pass, 1 regression, 2 tool error. `scan`, `hotspots`, `coupling` a
 `scan --group-depth N` adds debt, NLOC, health, files and brain functions per directory prefix of
 N path components (text table and JSON `groups`).
 
+`diff` also prints three review aids that never fail it. Debt is the excess over per-function
+thresholds, so a split can cut debt while the branching stays; these lines show what a split
+conserves and where debt went:
+- `shape (touched, python): functions 13 -> 16, cognitive 83 -> 83, params 32 -> 42, function nloc
+  238 -> 258` (C++: `decisions` = sum of CCN - 1), JSON `shape` {language: {base, head}};
+- `debt flow: fell X in n file(s), rose Y in m file(s) (relocated share Y/X)`, JSON `debt_flow`
+  (a move between touched files reads share 1.00);
+- `WARNING left scope: a -> b (debt d)` for a rename to an out-of-scope path, JSON `left_scope`.
+
 **Scan JSON** (`meta.schema` = 1; bumped on a breaking change): `meta` {tool, version, profile,
 profiles, config, repo, ref, schema}; `totals` {files, functions, nloc, debt, debt_per_kloc,
 health, functions_with_debt, brain_functions, file_smells, errors}; `files`, an object keyed by
