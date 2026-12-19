@@ -69,6 +69,11 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
 
 ## Open requests
 
+- 2026-12-19 OpenFlowsheet-TR09 (user's worry): anti-gaming countermeasures for `diff` (conserved total,
+  pass-through extraction, displacement, coupling, config/suppression changes, --moved). Brief
+  docs/briefs/antigaming-design.md; think (Opus xhigh) triage running, verdict to
+  docs/briefs/antigaming-verdict.md. Next: read verdict, implement adopted items, reply to OFS with commit.
+
 - python@1 campaign CLOSED: v0.4.0 tagged 6f5bc28 (Desk cce-v040-release B VERIFIED, executed).
   pymrm c2 runs on it (pinned ffc4a30, same code). S6 interface (literals_removed-only) passed, S7, S8 too;
   package debt 358.5 -> 311.3. Reports are ordinary reactive work; any scoring change needs python@2.
