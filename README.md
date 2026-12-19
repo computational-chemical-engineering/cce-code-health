@@ -40,6 +40,18 @@ conserves and where debt went:
 - `debt flow: fell X in n file(s), rose Y in m file(s) (relocated share Y/X)`, JSON `debt_flow`
   (a move between touched files reads share 1.00);
 - `WARNING left scope: a -> b (debt d)` for a rename to an out-of-scope path, JSON `left_scope`.
+- `WARNING config changed: scope files N0 -> N1, head debt X (base cfg) -> Y (head cfg)` when the
+  config's content changes (`diff` always judges with the base config; this shows what the new one
+  does to later diffs), JSON `config_change`.
+
+Opt-in failures, in the base config:
+
+```toml
+[diff]
+strict = true          # fail a new `allow` suppression, and a config change that drops a file
+                       # from scope or lowers the head's debt
+max_relocated = 0.2    # fail when debt rising in touched files exceeds 20 % of the debt that fell
+```
 
 **Scan JSON** (`meta.schema` = 1; bumped on a breaking change): `meta` {tool, version, profile,
 profiles, config, repo, ref, schema}; `totals` {files, functions, nloc, debt, debt_per_kloc,

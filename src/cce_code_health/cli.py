@@ -252,6 +252,7 @@ def cmd_diff(a) -> int:
         bm = cfg.profile_for(path).brain_metric
         failures.append(f"{path}:{f['line']} {f['name']}: new brain function "
                         f"({bm} {f[bm]}, nloc {f['nloc']})")
+    strict = cfg.diff.get("strict", False)
     for path, r in sorted(rh.items()):
         old = rb.get(counterpart.get(path) or "")
         old_sup = {(tuple(s["smells"]), s["reason"]) for s in (old["suppressions"] if old else [])}
@@ -259,7 +260,11 @@ def cmd_diff(a) -> int:
             if not s["valid"]:
                 failures.append(f"{path}:{s['line']}: invalid suppression (needs known smell and '-- reason')")
             elif (tuple(s["smells"]), s["reason"]) not in old_sup:
-                rows.append(f"  new suppression {path}:{s['line']} {','.join(s['smells'])} -- {s['reason']}")
+                sup = f"{path}:{s['line']} {','.join(s['smells'])} -- {s['reason']}"
+                if strict:
+                    failures.append(f"new suppression (strict) {sup}")
+                else:
+                    rows.append(f"  new suppression {sup}")
     for st, bp, hp in ch:
         d0 = rb[bp]["debt"] if bp in rb else 0.0
         d1 = rh[hp]["debt"] if hp in rh else 0.0
@@ -270,6 +275,13 @@ def cmd_diff(a) -> int:
     shp, dfl, gone = flow.shape_compare(rb, rh, lang), flow.debt_flow(rb, rh, ch), flow.left_scope(rb, ch, cfg.in_scope)
     rows += flow.shape_rows(shp) + flow.debt_flow_row(dfl)
     rows += [f"  WARNING left scope: {g['from']} -> {g['to']} (debt {g['debt']:.1f})" for g in gone]
+    cap = cfg.diff.get("max_relocated")
+    if cap is not None and (dfl["relocated_share"] or 0) > cap + EPS:
+        failures.append(f"relocated share {dfl['relocated_share']:.2f} > max_relocated {cap}")
+    cc = flow.config_change(repo, base, head, cfg, analyze_ref)
+    if cc:
+        rows.append(flow.config_change_row(cc))
+        failures += flow.strict_config_failures(cc) if strict else []
     zc = zones.compare(rb, rh, cfg.zones, ch) if cfg.zones else None
     rows += [f"  zone {z}: debt {x['debt_before']:.1f} -> {x['debt_after']:.1f}, new brains {x['new_brains']}"
              for z, x in (zc or {}).items()]
@@ -310,6 +322,7 @@ def cmd_diff(a) -> int:
                         "debt_base": round(db, 3), "debt_head": round(dh, 3),
                         "failures": failures, "notes": smell_notes, "base": rb, "head": rh,
                         "shape": shp, "debt_flow": dfl, "left_scope": gone,
+                        **({"config_change": cc} if cc else {}),
                         **({"architecture_improvements": arch[1]} if arch else {}),
                         **({"zones": zc} if zc is not None else {}),
                         **({"docs": {"warnings": doc_res.warnings, "notes": doc_res.notes,

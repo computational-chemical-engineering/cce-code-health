@@ -59,6 +59,7 @@ class Config:
     other_profiles: dict = field(default_factory=dict)   # language -> Profile, not Python
     zones: list = field(default_factory=list)          # [[zones]] rules (zones.py); [] = no zones
     headline: dict = field(default_factory=dict)       # [headline] table (zones.headline)
+    diff: dict = field(default_factory=dict)           # [diff] table (strict, max_relocated; cli.cmd_diff)
 
     def profile_for(self, path: str) -> profiles.Profile | None:
         lang = EXTENSIONS.get(Path(path).suffix)
@@ -86,10 +87,11 @@ def parse(text: str, source: str) -> Config:
         zones_bad = zones_check(zones)[1]
         if zones_bad:
             raise ValueError(f"{source}: " + "; ".join(zones_bad))
-    headline_bad = _headline_problems(data, python, other)
+    headline_bad = _headline_problems(data, python, other) + _diff_problems(data)
     if headline_bad:
         raise ValueError(f"{source}: " + "; ".join(headline_bad))
-    return Config(zones=list(zones), headline=dict(data.get(HEADLINE_KEY, {})), profile=python, include=list(scope.get("include", ["*"])),
+    return Config(zones=list(zones), headline=dict(data.get(HEADLINE_KEY, {})), diff=dict(data.get("diff", {})),
+                  profile=python, include=list(scope.get("include", ["*"])),
                   exclude=list(scope.get("exclude", [])), source=source,
                   gate=dict(data.get("gate", {})), hook=dict(data.get("hook", {})),
                   architecture=dict(data.get("architecture", {})), other_profiles=other,
@@ -155,7 +157,25 @@ def load(repo: Path, ref: str | None) -> Config:
     return parse(texts[CONFIG_PATH], f"{ref or 'worktree'}:{CONFIG_PATH}")
 
 
-TOP_KEYS = {"schema", "profile", "profiles", "scope", "gate", "hook", "architecture", "docs", ZONES_KEY, HEADLINE_KEY}
+TOP_KEYS = {"schema", "profile", "profiles", "scope", "gate", "hook", "architecture", "docs", ZONES_KEY, HEADLINE_KEY,
+            "diff"}
+DIFF_KEYS = {"strict", "max_relocated"}   # [diff], opt-in anti-gaming checks of `codehealth diff`
+
+
+def _diff_problems(data: dict) -> list[str]:
+    """Problems of the [diff] table (none when it is absent)."""
+    t = data.get("diff")
+    if t is None:
+        return []
+    if not isinstance(t, dict):
+        return ["[diff] must be a table"]
+    bad = [f"unknown key {k!r} in [diff]" for k in sorted(set(t) - DIFF_KEYS)]
+    if "strict" in t and not isinstance(t["strict"], bool):
+        bad.append("[diff] strict must be true or false")
+    m = t.get("max_relocated", 0)
+    if isinstance(m, bool) or not isinstance(m, (int, float)) or not 0 <= m <= 1:
+        bad.append("[diff] max_relocated must be a number in [0, 1]")
+    return bad
 HOOK_KEYS = {"enabled"}
 SCOPE_KEYS = {"include", "exclude"}
 GATE_KEYS = {"frozen", "frozen_cmd", "forbid", "literals", "public_api", "no_implicit_reexport", "keep_going", "prefix",
@@ -237,6 +257,13 @@ def check(text: str) -> tuple[list[str], list[str]]:
                 k = next(p for p in [python_p, *other_p.values()] if p.headline_k is not None)
                 ex = data[HEADLINE_KEY].get("exclude_zones", [])
                 info.append(f"headline: k {k.headline_k:g} ({k.name}), zones out: {', '.join(ex) or 'none'}")
+    if "diff" in data:
+        diff_bad = _diff_problems(data)
+        bad += diff_bad
+        if not diff_bad:
+            dt = data["diff"]
+            info.append(f"diff: strict {str(dt.get('strict', False)).lower()}, "
+                        f"max_relocated {dt.get('max_relocated', 'none')}")
     if isinstance(data.get("profiles"), dict) and "cpp" in data["profiles"]:
         info += [f"WARNING [gate] {k} = true is not checked for C++ files (Python only; the check "
                  f"passes and says 'not checked')" for k in ("public_api", "literals") if gate.get(k)]

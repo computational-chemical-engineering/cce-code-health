@@ -105,3 +105,59 @@ def test_rename_out_of_scope_warns(repo, capsys):
     git(repo, "mv", "pkg/big.py", "out/big.py")
     main(["diff", "--repo", str(repo)])
     assert "WARNING left scope: pkg/big.py -> out/big.py (debt " in capsys.readouterr().out
+
+
+# [diff] (opt-in): strict fails new allow suppressions and a config change that lowers the head's debt or
+# drops a file from scope; max_relocated bounds the relocated share. A config change always warns.
+
+from test_gate import CONFIG  # noqa: E402
+
+
+def _set_config(repo, text, msg="cfg"):
+    edit(repo, ".codehealth/config.toml", text)
+    _commit_all(repo, msg)
+
+
+def test_config_change_warns_with_rescore(repo, capsys):
+    edit(repo, "pkg/big.py", BIG.format(mark=""))
+    _commit_all(repo, "big")
+    edit(repo, ".codehealth/config.toml", CONFIG.replace('include = ["pkg/*"]',
+                                                         'include = ["pkg/*"]\nexclude = ["pkg/big.py"]'))
+    assert main(["diff", "--repo", str(repo)]) == 0                       # warning only by default
+    out = capsys.readouterr().out
+    assert "WARNING config changed: scope files 3 -> 2, head debt " in out and "(head cfg)" in out
+
+
+def test_strict_fails_config_loosening_and_new_suppression(repo, capsys):
+    _set_config(repo, CONFIG + "\n[diff]\nstrict = true\n")
+    edit(repo, "pkg/big.py", BIG.format(mark=""))
+    _commit_all(repo, "big")
+    (repo / ".codehealth/config.toml").write_text((CONFIG + "\n[diff]\nstrict = true\n").replace(
+        'include = ["pkg/*"]', 'include = ["pkg/*"]\nexclude = ["pkg/big.py"]'))
+    assert main(["diff", "--repo", str(repo)]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL config change (strict): pkg/big.py leaves scope" in out
+    git(repo, "checkout", "-q", "--", ".codehealth/config.toml")
+    edit(repo, "pkg/big.py", "# codehealth: allow cognitive -- test\n" + BIG.format(mark=""))
+    assert main(["diff", "--repo", str(repo)]) == 1
+    assert "FAIL new suppression (strict) pkg/big.py:" in capsys.readouterr().out
+
+
+def test_max_relocated_fails_a_move(repo, capsys):
+    _set_config(repo, CONFIG + "\n[diff]\nmax_relocated = 0.2\n")
+    edit(repo, "pkg/mod.py", MOD + "\n\n" + BIG.format(mark=""))
+    _commit_all(repo, "big")
+    edit(repo, "pkg/mod.py", MOD)
+    edit(repo, "pkg/other.py", BIG.format(mark=""))
+    git(repo, "add", "pkg/other.py")
+    assert main(["diff", "--repo", str(repo)]) == 1
+    assert "FAIL relocated share 1.00 > max_relocated 0.2" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("table,msg", [("strict = 1", "[diff] strict must be true or false"),
+                                       ("max_relocated = 1.5", "[diff] max_relocated must be a number in [0, 1]"),
+                                       ("other = 1", "unknown key 'other' in [diff]")])
+def test_diff_table_is_checked(table, msg):
+    from cce_code_health import config
+    info, bad = config.check(f"schema = 1\n[diff]\n{table}\n")
+    assert msg in bad
