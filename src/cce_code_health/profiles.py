@@ -15,6 +15,9 @@ cpp@1 (frozen in v0.3.0, after a Peclet run) keeps cpp@0's numbers, adds the met
 
 cpp@2 = cpp@1 + a soft knee on params (weight 1 up to 5 over the threshold, 0.25 beyond) + a
 density headline score (totals.headline, k 260; docs/cpp2/design.md).
+
+cpp@3 (open, not frozen: its numbers can still change) = cpp@2 + captures that do not depend on
+how locals are written (rule declarator_lists).
 """
 from __future__ import annotations
 
@@ -113,6 +116,11 @@ PROFILES["python@1"] = replace(
 # Rule array_params: params also counts the declarators lizard drops for ending in an extent (`w[3]`).
 PROFILES["cpp@2"] = replace(PROFILES["cpp@1"], name="cpp@2", knees={"params": (5, 0.25)}, headline_k=260.0,
                             cpp_rules=PROFILES["cpp@1"].cpp_rules | {"param_names", "array_params"})
+
+# cpp@3 (docs/cpp2/design.md, "cpp@3"): cpp@2, and captures read whole declarations (rule
+# declarator_lists), so packing locals as `T a = x, b = y;` hides nothing. Open: not frozen yet.
+PROFILES["cpp@3"] = replace(PROFILES["cpp@2"], name="cpp@3",
+                            cpp_rules=PROFILES["cpp@2"].cpp_rules | {"declarator_lists"})
 
 
 def get(name: str) -> Profile:

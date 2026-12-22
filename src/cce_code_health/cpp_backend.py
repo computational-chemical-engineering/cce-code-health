@@ -309,6 +309,7 @@ def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, line
     out = _records(parents, cpp_kernels.blank(shown, ranges), opts, lines, allows, arrays)
     whole = {(f.start_line, f.end_line): f.nloc for f in info.function_list}
     keys = {(r.name, r.line, r.end): r for r in out}
+    pair = cpp_kernels.partners(toks) if "declarator_lists" in profile.cpp_rules else None
     names = param_names if "param_names" in profile.cpp_rules else (lambda f: set(f.parameters))
     params = {(r.name, r.line, r.end): names(f) for f, r in zip(parents, out)}
     lams = cpp_kernels.lambdas(source, shown, measured, toks, ks, list(keys))
@@ -326,10 +327,10 @@ def _split_records(lizard, path: str, texts: tuple, found: tuple, settings, line
                       arrays=arrays)
         rec.introducer = lam.introducer
         lparams[k] = names(fl[0])
-        outer = cpp_kernels.outer_names(toks, k, list(keys), params)
+        outer = cpp_kernels.outer_names(toks, k, list(keys), params, pair)
         outer |= set().union(*(lparams[o] for o in ks if cpp_kernels.inside(k, o)))
         rec.captures = cpp_kernels.captures(toks, k, outer, lparams[k],
-                                            frozenset(profile.kernel_this_macros))
+                                            frozenset(profile.kernel_this_macros), pair)
         full[id(rec)] = _run(lizard, path, lam.full).function_list[0].nloc if lam.full else rec.nloc
         taken[id(rec)] = 0
         parent = keys[lam.parent[1]] if lam.parent[0] == "fn" else named[lam.parent[1]]

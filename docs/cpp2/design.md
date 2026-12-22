@@ -123,6 +123,18 @@ top 5 / top 10, cpp@1 -> cpp@2: pnm 1 -> 0 / 2 -> 1, dem 0 -> 0 / 2 -> 0, amr, c
   rest. Nine clones at HEAD 2026-11-29: cpp@0/cpp@1 byte-identical; cpp@2 debt core 521.3 -> 567.3,
   voro 997.8 -> 1049.0, flow 3723.6 -> 3779.3, amr +4.2, pnm +1.0, rest unchanged; headline core
   8.23 -> 8.09, voro 7.09 -> 6.96, flow 7.09 -> 7.06; suite median 7.31 (dem) and k_exact 269.1 unchanged.
+- cpp@3 opened 2026-12-22 (not frozen) with rule `declarator_lists` (cpp_kernels._listed, _bindings;
+  peclet-health's gaming audit). cpp@1 and cpp@2 see one name per declaration, so packing locals into
+  `T a = x, b = y;` hid captures (dem 4d3fc55: 7 names, 3.5 units). cpp@3 reads whole declarations and
+  structured bindings; packed and split forms give the same count (tests/test_cpp3.py). Nine clones at HEAD
+  2026-12-22, whole repos with tests: cpp@0 to cpp@2 records identical, only captures differ in cpp@3.
+  Captures debt cpp@2 -> cpp@3: flow 128.5 -> 307.5, pnm 10.5 -> 44.5, voro 17.0 -> 43.0, dem 46.0 -> 65.5,
+  coupling 12.5 -> 17.5, core 0 -> 0.5, amr 11.0 -> 10.5; score flow 6.62 -> 6.56, pnm 6.98 -> 6.93,
+  voro 6.15 -> 6.12, dem 6.65 -> 6.63, coupling 6.03 -> 5.79. Accepted misses: function pointers,
+  `(x) = ...`, `struct P {...} a, b;`, `Mesh<D>::template R<T>`; members of a struct declared inside a
+  body count as its locals. Names are not scoped by block, as before. k (260) to be rechecked at the freeze.
+- cpp@3 candidates from the same audit: lambda bodies that are not kernels are charged to the enclosing
+  function, so turning them into methods of a local struct lowers debt (amr 25fa7be, 20.8 units).
 - cpp@3 candidate (user, Desk card cce-antigaming-markers A, 2026-12-19): score code lizard drops for
   `#lizard forgive` (also `forgive(...)`) and after a comment containing GENERATED CODE, for example by
   blanking those comments before lizard runs. cpp@0 to cpp@2 keep lizard's behaviour; `diff` and the gate

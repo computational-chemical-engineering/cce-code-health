@@ -19,7 +19,8 @@ not the lambda's parameters or the body's own locals, and not after `.`, `->` or
 before `::`. The names of enclosing kernels' parameters count as the enclosing function's.
 A macro in the profile's kernel_this_macros (KOKKOS_CLASS_LAMBDA) captures `*this` too. Locals are found by a token heuristic
 (`declared`): `x * y(` reads as a declaration, members reached through an implicit this are
-not seen.
+not seen. cpp@3's rule "declarator_lists" reads whole declarations (`T a = x, *b = y;`, any type
+spelling) and structured bindings, so the count does not depend on how locals are written.
 """
 from __future__ import annotations
 
@@ -44,6 +45,8 @@ _TYPE_STOP = frozenset({";", "{", "}", "(", ")", "="})        # a template scan 
 _STMT_OPEN = frozenset({";", "{", "}", "(", ","})             # a declaration's type follows these
 _QUALIFIERS = frozenset({"const", "constexpr", "static", "volatile", "typename", "inline",
                          "thread_local", "register"})
+_NO_TYPE = _NOT_DECL_AFTER | {"if", "while", "for", "switch", "and", "or", "not", "sizeof", "operator",
+                              "co_await", "co_yield", "template", "namespace"}   # never in a type
 _CLOSE = {")": "(", "]": "[", "}": "{"}
 
 
@@ -77,6 +80,11 @@ def code_tokens(text: str) -> list[Tok]:
         line += s.count("\n")
         pos = m.end()
     return out
+
+
+def partners(toks: list[Tok]) -> dict:
+    """The index of the matching bracket for each paired bracket token."""
+    return _partners(toks)[0]
 
 
 def _partners(toks: list[Tok]) -> tuple[dict, list]:
@@ -276,13 +284,15 @@ def _type_start(toks: list[Tok], j: int) -> int | None:
     return j
 
 
-def declared(toks: list[Tok], a: int, b: int) -> set[str]:
+def declared(toks: list[Tok], a: int, b: int, pair: dict | None = None) -> set[str]:
     """Names that look declared in toks[a:b]: a word after a type-like word (not a keyword
     such as return) and before one of = ; ( { , : [ ); or a word after a type and a run of
     * & (or after the `>` of `word<...>`) where the type starts a statement or a parameter
     (after ; { } ( ,) and the word is followed by `=` (not `==`), `;`, `{`, `:` (or `(`
-    right after `>`). Lizard gives the parameter lists of functions and lambdas."""
-    names = set()
+    right after `>`). Lizard gives the parameter lists of functions and lambdas. With `pair`
+    (the bracket partners of all `toks`; cpp@3 rule "declarator_lists") also the names of
+    `_listed` and `_bindings`."""
+    names = set() if pair is None else _listed(toks, a, b, pair) | _bindings(toks, a, b)
     for k in range(max(a, 1), min(b, len(toks) - 1)):
         t, prev, nxt = toks[k].text, toks[k - 1].text, toks[k + 1].text
         if not _WORD.match(t) or t in _KEYWORDS or nxt not in _DECL_BEFORE:
@@ -313,15 +323,145 @@ def _pointer_decl(toks: list[Tok], k: int) -> bool:
     return start is not None and (start == 0 or toks[start - 1].text in _STMT_OPEN)
 
 
+def _angle(toks: list[Tok], j: int, pair: dict, step: int) -> int | None:
+    """The partner of the angle bracket toks[j], scanning forward (step 1, from `<`) or back
+    (step -1, from `>`) over balanced (...) and [...]; None if a statement or bracket ends first."""
+    depth = 0
+    while 0 <= j < len(toks):
+        t = toks[j].text
+        if t in (("(", "[") if step > 0 else (")", "]")):
+            if j not in pair:
+                return None
+            j = pair[j]
+        elif t in _TYPE_STOP or t in ("[", "]"):
+            return None
+        depth += (t == "<") - (t == ">")
+        if depth == 0:
+            return j
+        j += step
+    return None
+
+
+def _label(toks: list[Tok], j: int) -> bool:
+    """Whether toks[j] is the `:` of `case x:`, `default:` or an access specifier."""
+    i = j - 1
+    if j < 1 or toks[j].text != ":":
+        return False
+    if toks[i].text in ("public", "private", "protected"):
+        return True
+    while i > 0 and toks[i].text not in ("case", "default") and (
+            toks[i].kind != "punct" or toks[i].text == ":"):
+        i -= 1
+    return toks[i].text in ("case", "default")
+
+
+def _type_part(toks: list[Tok], j: int, pair: dict) -> int | None:
+    """The index before the piece of a type that ends at toks[j]: a word, `::`, `*`, `&`, a
+    `<...>` after a word, `decltype(...)`, `alignas(...)` or `[[...]]`; None if none ends there."""
+    t = toks[j].text
+    if t == ">":
+        o = _angle(toks, j, pair, -1) if toks[j - 1].text != "-" else None
+        return o - 1 if o and _WORD.match(toks[o - 1].text) and toks[o - 1].text != "template" else None
+    if t in (")", "]") and j in pair:
+        o = pair[j]
+        if t == ")":
+            return o - 2 if o and toks[o - 1].text in ("decltype", "alignas") else None
+        return o - 1 if toks[j - 1].text == "]" and toks[o + 1].text == "[" else None
+    if t == ":" and j and toks[j - 1].text == ":":
+        return j - 2
+    return j - 1 if t in ("*", "&") or (_WORD.match(t) and t not in _NO_TYPE) else None
+
+
+def _starts_list(toks: list[Tok], k: int, pair: dict) -> bool:
+    """Whether toks[k] can be the first name of a declaration: a word after a whole type that
+    starts a statement, follows a label or a `)`, or follows a `(` (a for-init)."""
+    if not _WORD.match(toks[k].text) or toks[k].text in _KEYWORDS or _pair2(toks, k - 2, ":", ":"):
+        return False
+    j, typed = k - 1, False
+    while j >= 0:
+        before = _type_part(toks, j, pair)
+        if before is None:
+            break
+        typed |= bool(_WORD.match(toks[j].text)) or toks[j].text in (">", ")")
+        j = before
+    return typed and (j < 0 or toks[j].text in (";", "{", "}", "(", ")") or _label(toks, j))
+
+
+def _declarator(toks: list[Tok], j: int) -> int | None:
+    """The index of the name if toks[j:] is `[* & const]... name` then one of = ; ( { , [."""
+    while j < len(toks) and toks[j].text in ("*", "&", "const"):
+        j += 1
+    if j + 1 >= len(toks) or not _WORD.match(toks[j].text) or toks[j].text in _KEYWORDS:
+        return None
+    return j if toks[j + 1].text in ("=", ";", "(", "{", ",", "[") else None
+
+
+def _list_names(toks: list[Tok], k: int, pair: dict) -> list[int]:
+    """Name indices of the declaration whose first name is toks[k], in order. Empty unless it
+    runs to a `;` outside brackets: a parameter or argument list ends at a `)`, a function body
+    (`}` and then neither `,`, `;` nor an operator) is no initialiser, and `) :` outside a `?:`
+    starts a constructor's member initialisers."""
+    out, j, ternary = [k], k + 1, False
+    while j < len(toks):
+        t = toks[j].text
+        if t == ";":
+            return out
+        ternary |= t == "?"
+        if t == ":" and toks[j - 1].text == ")" and not ternary and not _pair2(toks, j, ":", ":"):
+            return []
+        if t in _CLOSE or (t in _CLOSE.values() and j not in pair):
+            return []
+        if t in _CLOSE.values():
+            j = pair[j]
+            after = toks[j + 1].text if j + 1 < len(toks) else "}"
+            if t == "{" and (after in ("{", "}") or _WORD.match(after)):
+                return []
+        elif t == "<":
+            j = (_angle(toks, j, pair, 1) if _WORD.match(toks[j - 1].text) else None) or j
+        elif t == ",":
+            name = _declarator(toks, j + 1)
+            if name is not None:
+                out.append(name)
+                j = name
+        j += 1
+    return []
+
+
+def _listed(toks: list[Tok], a: int, b: int, pair: dict) -> set[str]:
+    """Names in toks[a:b] of the declarations that start there (`T a = x, *b, c[2];`)."""
+    names = set()
+    for k in range(max(a, 1), min(b, len(toks) - 1)):
+        if toks[k + 1].text in ("=", ";", "(", "{", ",", "[") and _starts_list(toks, k, pair):
+            names |= {toks[i].text for i in _list_names(toks, k, pair) if i < b}
+    return names
+
+
+def _bindings(toks: list[Tok], a: int, b: int) -> set[str]:
+    """Names in toks[a:b] of structured bindings (`auto [x, y] = `, `const auto& [k, v] : `)."""
+    names = set()
+    for k in range(max(a, 1), min(b, len(toks))):
+        j = k - 1
+        while j > 0 and toks[j].text == "&":
+            j -= 1
+        if toks[k].text != "[" or toks[j].text != "auto":
+            continue
+        for i in range(k + 1, min(b, len(toks))):
+            if toks[i].text == "]":
+                break
+            if _WORD.match(toks[i].text):
+                names.add(toks[i].text)
+    return names
+
+
 def outer_names(toks: list[Tok], k: Kernel, functions: list[tuple[str, int, int]],
-                params: dict) -> set[str]:
+                params: dict, pair: dict | None = None) -> set[str]:
     """Names a default capture can take: the parameters (`params`, keyed like `functions`) and
     the earlier locals of the function that holds the kernel."""
     fn = _enclosing(toks[k.intro].line, functions)
     if fn is None:
         return set()
     start = bisect_left([t.line for t in toks], fn[1])
-    return set(params.get(fn, ())) | declared(toks, start, k.intro)
+    return set(params.get(fn, ())) | declared(toks, start, k.intro, pair)
 
 
 def _entries(toks: list[Tok], a: int, b: int) -> list[list[str]]:
@@ -338,12 +478,12 @@ def _entries(toks: list[Tok], a: int, b: int) -> list[list[str]]:
 
 
 def captures(toks: list[Tok], k: Kernel, outer: set[str], params: set[str],
-             this_macros=frozenset()) -> int:
+             this_macros=frozenset(), pair: dict | None = None) -> int:
     """Rule (4): the number of names kernel `k` captures (module docstring)."""
     explicit, listed, default = 0, set(), k.macro is not None
     if k.macro is None:
-        pair, _ = _partners(toks[k.intro:k.body[0]])
-        for e in _entries(toks, k.intro, k.intro + pair[0]):
+        close = _partners(toks[k.intro:k.body[0]])[0][0]
+        for e in _entries(toks, k.intro, k.intro + close):
             if e in (["&"], ["="]):
                 default = True
                 continue
@@ -354,7 +494,7 @@ def captures(toks: list[Tok], k: Kernel, outer: set[str], params: set[str],
     if not default:
         return explicit
     bo, bc = k.body
-    own = params | declared(toks, bo, bc + 1) | listed
+    own = params | declared(toks, bo, bc + 1, pair) | listed
     used = set()
     for j in range(bo + 1, bc):
         t = toks[j].text

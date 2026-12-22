@@ -309,6 +309,11 @@ capture while the same View held in a local is. Switching a repo from
 cpp@1 to cpp@2 changes debt values (params, captures), so take a new ratchet baseline at the switch; `diff` of
 the switching commit is judged under the base's cpp@1 config.
 
+Profile `cpp@3` is `cpp@2` with one fix so far, and is still open: its numbers can change until it is
+frozen, so do not baseline on it yet. Up to cpp@2 the captures rule sees only the first name of
+`const V3 pos = b.pos, vel = b.vel;`, so packing locals into one statement lowers debt with no real
+change. cpp@3 counts every name of a declaration and of a structured binding, however the type is spelled.
+
 `scan`, `diff`, `hotspots` and the gate's debt check cover C++ files. The gate's static rules
 `literals` and `public_api` and the self-test's literal mutation are Python-only: C++ static
 rules (public headers, literals) are not implemented yet, and C++ files are skipped there.

@@ -8,7 +8,7 @@ refactor-loop, optimize-loop and healthy-coding skills) that raises code health 
 changing behaviour and builds its own playbook; importable into any repo.
 Public repo computational-chemical-engineering/cce-code-health (MIT, 0.x), main.
 
-## Position (2026-11-19)
+## Position (2026-12-22)
 
 - Tagged v0.4.0 2026-11-18 at 6f5bc28 (plugin 0.4.0; python@1 frozen). v0.3.0 at a2c3829 (cpp@1 frozen, zones). 623 tests. Since v0.4.0 on main: brain-multiset (PR #1), bench exact wall time + even repeat (2847f98), bench `cache = "warm"` (9d30abf), --json usage check, interface private `changed` + `adapted` caller defs (34a30bf, src/cce_code_health/adapted.py), flaky timing bound dropped (ae392aa).
 - Work is reactive: adopter sessions report tool issues; each fix is committed, pushed to
@@ -69,6 +69,12 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
 
 ## Open requests
 
+- 2026-12-22 peclet-health audit: comma declarators hid captures. DONE on main as rule declarator_lists in
+  the new OPEN profile cpp@3 (874 tests; cpp@2 now treated as frozen: all nine Peclet repos use it). Before
+  cpp@3 freezes: marker scoring (card cce-antigaming-markers A), local-lambda charging (design.md), k recheck,
+  Desk card for the freeze and its numbers. Until then the hole is open in cpp@2 repos: reviewers watch for
+  packed declarations.
+
 - 2026-12-19 anti-gaming (OFS report, user's worry): DONE on main eed1215 (added backend ignore marker
   fails diff/gate by default), a6d0297 (shape, debt flow, left-scope lines), 73465f0 ([diff] strict,
   max_relocated, config-change warning). 623 tests. OFS told. Desk card cce-antigaming-markers A VERIFIED,
@@ -82,6 +88,11 @@ Config key name `[[zones]]` (and output keys zone/zones) is final: user chose A 
   package debt 358.5 -> 311.3. Reports are ordinary reactive work; any scoring change needs python@2.
 
 ## Later (not started)
+
+From the peclet-health audit 2026-12-22 (suite branch code-health-docs, docs/code_health/audit/GAMING_AUDIT_2026-12-22.md on TRS2),
+as `diff` info lines: per function, the gross fall against debt re-appearing in its new helpers, split by
+metric (a whole-scope/touched ratio is 1.000 by construction); per new struct, the number of distinct
+functions taking it (one builder + one reader = parameter packing).
 
 Module-set-aware `[diff] max_relocated` (OFS 2026-12-19: debt rising outside a named file set / the set's
 fall, so planned moves into new files inside the set pass). CodeScene calibration (user: later); benchmark tiers that skip or relax when the step's
